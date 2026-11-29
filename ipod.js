@@ -427,8 +427,9 @@ class IPodClassic {
             ],
 
             contacts: [
-                { label: 'Email', value: 'kathuriatectejas08@gmail.com', href: 'mailto:kathuriatectejas08@gmail.com', icon: 'envelope' },
+                { label: 'Email', value: 'work.tejaskathuria@gmail.com', href: 'mailto:work.tejaskathuria@gmail.com', icon: 'envelope' },
                 { label: 'GitHub', value: '@TejasKathuria', href: 'https://github.com/TejasKathuria', icon: 'github' },
+                { label: 'LinkedIn', value: 'Tejas Kathuria', href: 'https://www.linkedin.com/in/tejas-kathuria-0418a5210/', icon: 'linkedin' },
                 { label: 'Twitter / X', value: '@tejaskathuria_', href: 'https://twitter.com/tejaskathuria_', icon: 'x-twitter' },
                 { label: 'Instagram', value: '@tejaskathuria_', href: 'https://www.instagram.com/tejaskathuria_/', icon: 'instagram' },
                 { label: 'YouTube', value: '@TejasKathuria', href: 'https://youtube.com/@tejaskathuria?si=Qx_hOdwHN3QdiLei', icon: 'youtube' }
@@ -1796,7 +1797,7 @@ class IPodClassic {
                         </p>
                     </section>
 
-                    <!-- 3 Interactive Navigation Tiles (Redirect to Dedicated Sub-pages) -->
+                    <!-- Interactive Navigation Tiles (Redirect to Dedicated Sub-pages) -->
                     <div class="expanded-tiles-grid" role="navigation" aria-label="Portfolio sections">
                         <button type="button" class="expanded-tile" data-page="certs">
                             <div class="expanded-tile-icon"><i class="fas fa-award"></i></div>
@@ -1811,6 +1812,16 @@ class IPodClassic {
                         <button type="button" class="expanded-tile" data-page="gear">
                             <div class="expanded-tile-icon"><i class="fas fa-laptop"></i></div>
                             <h3 class="expanded-tile-title">My Gear</h3>
+                        </button>
+
+                        <button type="button" class="expanded-tile" data-page="socials">
+                            <div class="expanded-tile-icon"><i class="fas fa-share-nodes"></i></div>
+                            <h3 class="expanded-tile-title">Socials</h3>
+                        </button>
+
+                        <button type="button" class="expanded-tile" data-page="contact">
+                            <div class="expanded-tile-icon"><i class="fas fa-envelope"></i></div>
+                            <h3 class="expanded-tile-title">Contact me</h3>
                         </button>
                     </div>
 
@@ -1943,6 +1954,77 @@ class IPodClassic {
                     ${gearEl ? gearEl.outerHTML : ''}
                 </div>
             `;
+        } else if (pageId === 'socials') {
+            if (titleEl) titleEl.textContent = 'Socials';
+            const socialItems = this.data.contacts.filter(c => !c.href.startsWith('mailto:'));
+            const socialsHtml = socialItems.map(s => `
+                <a href="${s.href}" target="_blank" rel="noopener noreferrer" class="expanded-project-card">
+                    <div>
+                        <div class="project-card-top">
+                            <h3 class="project-card-name"><i class="fab fa-${s.icon}" style="margin-right: 0.45rem; color: #2f83f7;"></i>${s.label}</h3>
+                            <span class="project-card-arrow">↗</span>
+                        </div>
+                        <p class="project-card-desc" style="margin-top: 0.45rem;">${s.value}</p>
+                    </div>
+                </a>
+            `).join('');
+            bodyEl.innerHTML = `
+                <section class="section-block" style="animation: fadeIn 0.25s ease;">
+                    ${subpageBackHtml}
+                    <h2 class="section-heading">Socials</h2>
+                    <p style="color: var(--ink-muted); font-size: 0.9rem; margin-top: -0.4rem; margin-bottom: 1.5rem;">
+                        Connect and follow my work across platforms.
+                    </p>
+                    <div class="expanded-projects-list">
+                        ${socialsHtml}
+                    </div>
+                </section>
+            `;
+        } else if (pageId === 'contact') {
+            if (titleEl) titleEl.textContent = 'Contact Me';
+            const emailItem = this.data.contacts.find(c => c.href.startsWith('mailto:'));
+            const emailAddr = emailItem ? emailItem.value : 'work.tejaskathuria@gmail.com';
+            bodyEl.innerHTML = `
+                <section class="section-block" style="animation: fadeIn 0.25s ease;">
+                    ${subpageBackHtml}
+                    <h2 class="section-heading">Contact Me</h2>
+                    <p style="color: var(--ink-muted); font-size: 0.9rem; margin-top: -0.4rem; margin-bottom: 1.5rem;">
+                        Want to collaborate, chat about AI, or say hi? Reach out anytime.
+                    </p>
+                    <div class="expanded-projects-list">
+                        <a href="mailto:${emailAddr}" class="expanded-project-card">
+                            <div>
+                                <div class="project-card-top">
+                                    <h3 class="project-card-name"><i class="fas fa-envelope" style="margin-right: 0.45rem; color: #2f83f7;"></i>Send an Email</h3>
+                                    <span class="project-card-arrow">↗</span>
+                                </div>
+                                <p class="project-card-desc" style="margin-top: 0.45rem;">${emailAddr}</p>
+                            </div>
+                        </a>
+                        <button type="button" class="expanded-project-card" id="copy-email-tile-btn" style="text-align: left; width: 100%; cursor: pointer;">
+                            <div>
+                                <div class="project-card-top">
+                                    <h3 class="project-card-name"><i class="fas fa-copy" style="margin-right: 0.45rem; color: #2f83f7;"></i><span id="copy-email-label">Copy Email Address</span></h3>
+                                    <span class="project-card-arrow">⧉</span>
+                                </div>
+                                <p class="project-card-desc" style="margin-top: 0.45rem;">Copy ${emailAddr} to clipboard</p>
+                            </div>
+                        </button>
+                    </div>
+                </section>
+            `;
+            const copyBtn = document.getElementById('copy-email-tile-btn');
+            const copyLabel = document.getElementById('copy-email-label');
+            if (copyBtn && copyLabel) {
+                copyBtn.addEventListener('click', () => {
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(emailAddr).then(() => {
+                            copyLabel.textContent = 'Copied!';
+                            setTimeout(() => { copyLabel.textContent = 'Copy Email Address'; }, 1800);
+                        }).catch(() => {});
+                    }
+                });
+            }
         }
 
         const subpageBackBtn = document.getElementById('expanded-subpage-back-btn');
