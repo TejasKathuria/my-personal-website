@@ -165,17 +165,62 @@ function initTheme() {
 
     applyTheme(initialTheme);
 
-    toggleBtn.addEventListener('click', () => {
+    const runThemeToggle = (originEl) => {
         const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
         const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-        applyTheme(newTheme);
-        localStorage.setItem('theme', newTheme);
+        const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        const commit = () => {
+            applyTheme(newTheme);
+            localStorage.setItem('theme', newTheme);
+        };
+
+        if (!document.startViewTransition || prefersReduced) {
+            commit();
+            return;
+        }
+
+        const rect = originEl ? originEl.getBoundingClientRect() : null;
+        const x = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
+        const y = rect ? rect.top + rect.height / 2 : 0;
+        const endRadius = Math.hypot(
+            Math.max(x, window.innerWidth - x),
+            Math.max(y, window.innerHeight - y)
+        );
+
+        const transition = document.startViewTransition(commit);
+        transition.ready.then(() => {
+            document.documentElement.animate(
+                {
+                    clipPath: [
+                        `circle(0px at ${x}px ${y}px)`,
+                        `circle(${endRadius}px at ${x}px ${y}px)`
+                    ]
+                },
+                {
+                    duration: 520,
+                    easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                    pseudoElement: '::view-transition-new(root)'
+                }
+            );
+        }).catch(() => {});
+    };
+
+    window.toggleThemeWithRipple = runThemeToggle;
+
+    toggleBtn.addEventListener('click', () => {
+        runThemeToggle(toggleBtn);
     });
 }
 
 function applyTheme(theme) {
     document.documentElement.setAttribute('data-theme', theme);
     document.documentElement.classList.toggle('dark', theme === 'dark');
+    const bg = theme === 'dark' ? '#0e1014' : '#ffffff';
+    document.documentElement.style.backgroundColor = bg;
+    if (document.body) document.body.style.backgroundColor = bg;
+    const metaTheme = document.getElementById('theme-color-meta');
+    if (metaTheme) metaTheme.setAttribute('content', bg);
 }
 
 /* ==========================================================================
@@ -330,13 +375,49 @@ function initModals() {
    ========================================================================== */
 async function initGithubGrid() {
     const track = document.getElementById('gh-grid-track');
-    const tooltip = document.getElementById('gh-tooltip');
+    let tooltip = document.getElementById('gh-tooltip');
     const metricText = document.getElementById('gh-metric-text');
-    if (!track || !tooltip) return;
+    if (!track) return;
+
+    if (!tooltip) {
+        tooltip = document.createElement('div');
+        tooltip.id = 'gh-tooltip';
+        tooltip.className = 'gh-tooltip';
+        tooltip.setAttribute('role', 'tooltip');
+        tooltip.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(tooltip);
+    }
 
     function updateTooltipPosition(e) {
         tooltip.style.left = `${e.clientX}px`;
         tooltip.style.top = `${e.clientY}px`;
+    }
+
+    // Delegated tooltip listeners so cloned grids (e.g. inside iPod zoomed view) also work
+    if (!document.body.dataset.ghTooltipBound) {
+        document.body.dataset.ghTooltipBound = 'true';
+        document.addEventListener('mouseover', (e) => {
+            const cell = e.target && e.target.closest ? e.target.closest('.gh-cell') : null;
+            if (cell) {
+                const label = cell.getAttribute('aria-label');
+                if (label) {
+                    tooltip.textContent = label;
+                    tooltip.classList.add('is-visible');
+                    updateTooltipPosition(e);
+                }
+            }
+        });
+        document.addEventListener('mousemove', (e) => {
+            if (tooltip.classList.contains('is-visible')) {
+                updateTooltipPosition(e);
+            }
+        }, { passive: true });
+        document.addEventListener('mouseout', (e) => {
+            const cell = e.target && e.target.closest ? e.target.closest('.gh-cell') : null;
+            if (cell) {
+                tooltip.classList.remove('is-visible');
+            }
+        });
     }
 
     function renderGrid(daysArray) {
@@ -386,6 +467,13 @@ async function initGithubGrid() {
         }
 
         track.appendChild(fragment);
+
+        const zoomSlot = document.getElementById('zoom-gh-slot');
+        const sourceCard = document.querySelector('#activity .gh-card');
+        if (zoomSlot && sourceCard) {
+            zoomSlot.innerHTML = '';
+            zoomSlot.appendChild(sourceCard.cloneNode(true));
+        }
     }
 
     try {
@@ -451,10 +539,9 @@ async function initGithubGrid() {
    8. Live Real-Time India Clock
    ========================================================================== */
 function initLiveClock() {
-    const clockEl = document.getElementById('live-clock');
-    if (!clockEl) return;
-
     function updateClock() {
+        const clockEls = document.querySelectorAll('#live-clock');
+        if (!clockEls.length) return;
         const options = {
             timeZone: 'Asia/Kolkata',
             hour: '2-digit',
@@ -463,7 +550,10 @@ function initLiveClock() {
             hour12: true
         };
         const formatter = new Intl.DateTimeFormat('en-US', options);
-        clockEl.textContent = `${formatter.format(new Date())} IST`;
+        const text = `${formatter.format(new Date())} IST`;
+        clockEls.forEach((el) => {
+            el.textContent = text;
+        });
     }
 
     updateClock();
@@ -473,14 +563,18 @@ function initLiveClock() {
 /* ==========================================================================
    9. Interactive Certificate Stack Deck Engine (No Captions)
    ========================================================================== */
-function initCertStack() {
-    const deck = document.getElementById('cert-deck');
-    if (!deck) return;
+function initCertStack(root = document) {
+    const deck = root.querySelector('.cert-deck-container');
+    if (!deck || deck.dataset.certBound === 'true') return;
+    deck.dataset.certBound = 'true';
 
     const cards = Array.from(deck.querySelectorAll('.cert-stack-card'));
-    const dots = Array.from(document.querySelectorAll('.cert-dot'));
-    const counter = document.getElementById('cert-counter');
+    const section = deck.closest('#certifications') || root;
+    const dots = Array.from(section.querySelectorAll('.cert-dot'));
+    const counter = section.querySelector('.cert-stack-hint');
     const total = cards.length;
+    if (!total) return;
+
     let activeIndex = 0;
     let isFlipping = false;
 
@@ -544,13 +638,15 @@ function initCertStack() {
 
     updateDeck();
 }
+window.initCertStack = initCertStack;
 
 /* ==========================================================================
    10. Footer Cute Sticker (Double-Tap Easter Egg)
    ========================================================================== */
-function initFooterCuteSticker() {
-    const sticker = document.querySelector('.footer-cute-sticker');
-    if (!sticker) return;
+function initFooterCuteSticker(root = document) {
+    const sticker = root.querySelector('.footer-cute-sticker');
+    if (!sticker || sticker.dataset.stickerBound === 'true') return;
+    sticker.dataset.stickerBound = 'true';
 
     let lastTap = 0;
     let hideTimeout = null;
@@ -587,3 +683,4 @@ function initFooterCuteSticker() {
         }
     });
 }
+window.initFooterCuteSticker = initFooterCuteSticker;
