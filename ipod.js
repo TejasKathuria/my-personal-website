@@ -1,17 +1,3 @@
-/**
- * iPod Classic Interactive Engine
- * Inspired by the craftsmanship of https://sadok.mx/ (reimagined as an Apple iPod Classic)
- * 
- * Features:
- * - Real-time circular drag physics on the Click Wheel (atan2 angle accumulation)
- * - Authentic Web Audio synthesized mechanical click sounds (zero network latency)
- * - Built-in harmonic acoustic guitar / lofi music synthesizer for the "Now Playing" screen
- * - Authentic iPod OS 6G split-screen interface with 3D album reflections
- * - Deep navigation stack (Music, Projects, About, Gear, Certs, GitHub, Contact)
- * - Keyboard navigation support (Arrow keys, Enter, Escape/Backspace, Spacebar)
- * - Multiple finishes: Classic Silver, Space Gray / Stealth, and U2 Special Edition
- */
-
 class IPodAudioEngine {
     constructor() {
         this.ctx = null;
@@ -93,7 +79,7 @@ class IPodAudioEngine {
 
             osc.start(now);
             osc.stop(now + 0.027);
-        } catch (e) {}
+        } catch (e) { }
     }
 
     // Menu transition swoosh/chime
@@ -121,7 +107,7 @@ class IPodAudioEngine {
                 osc.start(start);
                 osc.stop(start + 0.15);
             });
-        } catch (e) {}
+        } catch (e) { }
     }
 
     // Ambient Lofi Guitar Chord Progression (Acoustic Explorations)
@@ -272,10 +258,11 @@ class IPodClassic {
         this.accumulatedAngle = 0;
         this.tickThreshold = 18 * (Math.PI / 180); // 18 degrees per menu tick
 
-        // Music player elapsed time state
+        // Music player elapsed time state & Last.fm recent scrobble
         this.trackElapsed = 42;
         this.trackDuration = 198;
         this.trackTimer = null;
+        this.lastFmTrack = null;
 
         // Portfolio data model (all original content)
         this.setupData();
@@ -283,6 +270,69 @@ class IPodClassic {
         this.bindEvents();
         this.render();
         this.startClock();
+        this.fetchLastFmRecentTrack();
+    }
+
+    escapeHtml(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    async fetchLastFmRecentTrack() {
+        const updatePreview = (track) => {
+            if (!track || !track.title) return;
+            this.lastFmTrack = track;
+            if (!this.isLocked && this.currentScreen === 'main') {
+                const selected = this.data.main[this.selectedIndex];
+                if (selected && selected.id === 'music') {
+                    const pane = this.screenEl ? this.screenEl.querySelector('.ipod-preview-pane') : null;
+                    if (pane) pane.innerHTML = this.renderPreviewFor('music');
+                }
+            }
+        };
+
+        try {
+            const res = await fetch('https://lastfm-last-played.biancarosa.com.br/tejaskathuria/latest-song');
+            if (res.ok) {
+                const data = await res.json();
+                const t = data && data.track ? data.track : null;
+                if (t && t.name) {
+                    const imgs = Array.isArray(t.image) ? t.image : [];
+                    const imgObj = imgs.slice().reverse().find(i => i && i['#text']);
+                    updatePreview({
+                        title: t.name,
+                        artist: (t.artist && (t.artist['#text'] || t.artist.name)) || 'Unknown Artist',
+                        album: (t.album && t.album['#text']) || '',
+                        image: imgObj ? imgObj['#text'] : '',
+                        nowPlaying: Boolean(t['@attr'] && t['@attr'].nowplaying === 'true')
+                    });
+                    return;
+                }
+            }
+        } catch (e) {}
+
+        try {
+            const rssRes = await fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent('https://ws.audioscrobbler.com/1.0/user/tejaskathuria/recenttracks.rss'));
+            if (rssRes.ok) {
+                const rssData = await rssRes.json();
+                const item = rssData && Array.isArray(rssData.items) ? rssData.items[0] : null;
+                if (item && item.title) {
+                    const parts = item.title.split(' – ');
+                    const artist = parts.length > 1 ? parts[0].trim() : 'Last.fm';
+                    const title = parts.length > 1 ? parts.slice(1).join(' – ').trim() : item.title.trim();
+                    updatePreview({
+                        title,
+                        artist,
+                        album: '',
+                        image: item.thumbnail || '',
+                        nowPlaying: false
+                    });
+                }
+            }
+        } catch (e) {}
     }
 
     setupData() {
@@ -1190,7 +1240,6 @@ class IPodClassic {
 
         switch (itemId) {
             case 'music': {
-                // Original iPod Classic 6G: Floating 3D glossy aqua-blue & chrome double eighth-note (no circle badge)
                 const musicSvg = `
                     <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
                         <defs>
@@ -1207,12 +1256,21 @@ class IPodClassic {
                         <path d="M23 45V15.5l26-6.5v30.5c0 4.2-3.8 7.5-8.4 7.5-3.7 0-6.6-2.2-6.6-5.2 0-3.1 3.1-5.6 7-5.6 1.5 0 2.9.3 4 .9V18.5l-18 4.5v22c0 4.2-3.8 7.5-8.4 7.5-3.7 0-6.6-2.2-6.6-5.2 0-3.1 3.1-5.6 7-5.6 1.5 0 2.9.3 4 .9z" fill="url(#ipodNoteGrad)" stroke="#0c3c8c" stroke-width="1.4" stroke-linejoin="round"/>
                         <path d="M24 16.5l24-6v4.2l-24 6z" fill="url(#ipodNoteHighlight)"/>
                     </svg>`;
+                const lfm = this.lastFmTrack;
+                const badgeText = 'LAST PLAYED';
+                const trackTitle = lfm ? this.escapeHtml(lfm.title) : 'Midnight Lofi';
+                const trackArtist = lfm ? this.escapeHtml(lfm.artist) : 'Open Lofi (CC0)';
+                const visual = (lfm && lfm.image)
+                    ? `<div class="preview-album-art"><img src="${this.escapeHtml(lfm.image)}" alt="${trackTitle}" /></div>`
+                    : reflectIcon(musicSvg);
+
                 return `
                     <div class="preview-album-card">
-                        ${reflectIcon(musicSvg)}
+                        ${visual}
                         <div class="preview-caption">
-                            <strong>Midnight Guitar Riffs</strong>
-                            <span>Tejas Kathuria</span>
+                            <span class="preview-lastfm-badge">${badgeText}</span>
+                            <strong>${trackTitle}</strong>
+                            <span>${trackArtist}</span>
                         </div>
                     </div>`;
             }
@@ -1855,10 +1913,46 @@ class IPodClassic {
             entity.addEventListener('focus', updateDims);
         });
 
-        bodyEl.querySelectorAll('.expanded-tile').forEach((tile) => {
+        const tiles = Array.from(bodyEl.querySelectorAll('.expanded-tile'));
+        const isTouch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+        const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        tiles.forEach((tile, idx) => {
             tile.addEventListener('click', () => {
                 const page = tile.getAttribute('data-page');
                 if (page) this.openExpandedSubpage(page);
+            });
+
+            if (isTouch || prefersReduced) return;
+
+            tile.addEventListener('pointermove', (e) => {
+                const rect = tile.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const nx = (x / Math.max(1, rect.width)) - 0.5;
+                const ny = (y / Math.max(1, rect.height)) - 0.5;
+
+                tile.style.setProperty('--tile-mx', `${x.toFixed(1)}px`);
+                tile.style.setProperty('--tile-my', `${y.toFixed(1)}px`);
+
+                const moveX = (nx * 10).toFixed(2);
+                const moveY = (ny * 8 - 8).toFixed(2);
+                const rotY = (nx * 12).toFixed(2);
+                const rotX = (-ny * 12).toFixed(2);
+                tile.style.transform = `translate3d(${moveX}px, ${moveY}px, 0) rotateX(${rotX}deg) rotateY(${rotY}deg) scale(1.045)`;
+
+                tiles.forEach((other, j) => {
+                    if (j === idx) return;
+                    const dist = j - idx;
+                    const shift = (dist > 0 ? 1 : -1) * Math.max(2, 6 - Math.abs(dist) * 1.5);
+                    other.style.transform = `translate3d(${shift.toFixed(1)}px, 0, 0)`;
+                });
+            });
+
+            tile.addEventListener('pointerleave', () => {
+                tiles.forEach((t) => {
+                    t.style.transform = '';
+                });
             });
         });
 
@@ -2021,7 +2115,7 @@ class IPodClassic {
                         navigator.clipboard.writeText(emailAddr).then(() => {
                             copyLabel.textContent = 'Copied!';
                             setTimeout(() => { copyLabel.textContent = 'Copy Email Address'; }, 1800);
-                        }).catch(() => {});
+                        }).catch(() => { });
                     }
                 });
             }

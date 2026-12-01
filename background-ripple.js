@@ -1,11 +1,3 @@
-/**
- * Ultra-Lightweight Canvas Background Boxes Ripple Effect
- * Inspired by Aceternity UI's BackgroundRippleEffect
- * - Single <canvas> element (zero DOM cell overhead, zero forced reflows)
- * - Runs animation loop ONLY during active hover/ripple, 0% CPU/GPU when idle
- * - Subtle low-opacity aesthetic that keeps foreground UI crisp
- * - Automatically attached to both the iPod Stage and the Expanded View
- */
 
 (function () {
     const CELL_SIZE = 60;
@@ -39,7 +31,7 @@
 
         isDark() {
             return document.documentElement.getAttribute('data-theme') === 'dark' ||
-                   document.documentElement.classList.contains('dark');
+                document.documentElement.classList.contains('dark');
         }
 
         resize() {
