@@ -2199,6 +2199,10 @@ class IPodClassic {
                                     <span class="model-hotspot-label">Nike Air Jordan Chicago Lost &amp; Found highs</span>
                                 </button>
                             </div>
+                            <div class="model-loading-pill" id="tejas-3d-loader" aria-live="polite">
+                                <span class="model-loading-spinner" aria-hidden="true"></span>
+                                <span>Loading myself..</span>
+                            </div>
                             <div class="about-detail-model-fallback" id="tejas-3d-fallback" hidden>
                                 <i class="fas fa-cube"></i>
                                 <span>Place <code>my3dmodel.glb</code> in the site root to view the 3D model.</span>
@@ -2254,10 +2258,17 @@ class IPodClassic {
 
             const mv = document.getElementById('tejas-3d-model');
             const fb = document.getElementById('tejas-3d-fallback');
-            if (mv && fb) {
+            const loader = document.getElementById('tejas-3d-loader');
+            const hideLoader = () => {
+                if (loader) loader.classList.add('is-hidden');
+            };
+            if (mv) {
+                if (mv.loaded) hideLoader();
+                mv.addEventListener('load', hideLoader);
                 mv.addEventListener('error', () => {
+                    hideLoader();
                     mv.style.display = 'none';
-                    fb.hidden = false;
+                    if (fb) fb.hidden = false;
                 });
             }
 

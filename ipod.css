@@ -3346,6 +3346,56 @@ html.has-fluent-cursor * {
     display: none !important;
 }
 
+.model-loading-pill {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 6;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.55rem 1rem;
+    border-radius: 9999px;
+    border: 1px solid var(--line, #e6e6ec);
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: var(--ink, #111113);
+    font-size: 0.82rem;
+    font-weight: 600;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.12);
+    pointer-events: none;
+    transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+[data-theme="dark"] .model-loading-pill,
+.dark .model-loading-pill {
+    background: rgba(22, 25, 31, 0.9);
+    border-color: rgba(255, 255, 255, 0.12);
+    color: #f1f3f5;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+}
+
+.model-loading-pill.is-hidden,
+.about-detail-model-wrap[data-mode="2d"] .model-loading-pill {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.94);
+}
+
+.model-loading-spinner {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid rgba(47, 131, 247, 0.25);
+    border-top-color: #2f83f7;
+    animation: modelSpin 0.75s linear infinite;
+}
+
+@keyframes modelSpin {
+    to { transform: rotate(360deg); }
+}
+
 .about-detail-model-fallback {
     display: flex;
     flex-direction: column;
