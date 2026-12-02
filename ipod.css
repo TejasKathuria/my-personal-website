@@ -3183,3 +3183,376 @@ html.has-fluent-cursor * {
         height: 72px;
     }
 }
+
+/* --------------------------------------------------------------------------
+   19. Secret "About me in detail" 3D Model + Vitals Sub-page
+   -------------------------------------------------------------------------- */
+.ipod-zoom-body:has(.about-detail-layout) {
+    max-width: 1240px;
+    padding: 0 2rem;
+}
+
+.ipod-zoom-body:has(.about-detail-layout) .section-block {
+    margin: 0;
+}
+
+.about-detail-layout {
+    display: grid;
+    grid-template-columns: 1.35fr 0.9fr;
+    gap: 2.25rem;
+    align-items: center;
+    margin-top: 0;
+}
+
+.about-detail-model-wrap {
+    position: relative;
+    width: 100%;
+    height: calc(100vh - 92px);
+    min-height: 520px;
+    margin-left: 0;
+    padding: 0;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    perspective: 1100px;
+}
+
+.about-detail-model-wrap model-viewer {
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    --poster-color: transparent;
+    outline: none !important;
+    transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.42s ease;
+    transform-origin: center center;
+}
+
+.about-detail-model-wrap[data-mode="2d"] model-viewer {
+    opacity: 0;
+    transform: rotateY(-75deg) scale(0.86);
+    filter: blur(6px);
+    pointer-events: none;
+}
+
+.about-detail-2d-img {
+    position: absolute;
+    max-height: 88%;
+    max-width: 85%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-user-drag: none;
+    opacity: 0;
+    transform: rotateY(75deg) scale(0.86);
+    filter: blur(6px) drop-shadow(0 18px 34px rgba(0, 0, 0, 0.25));
+    transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.42s ease;
+    transform-origin: center center;
+}
+
+.about-detail-model-wrap[data-mode="2d"] .about-detail-2d-img {
+    opacity: 1;
+    transform: rotateY(0deg) scale(1);
+    filter: blur(0px) drop-shadow(0 18px 34px rgba(0, 0, 0, 0.25));
+    pointer-events: none;
+}
+
+.about-detail-2d-shield {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    display: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+.about-detail-model-wrap[data-mode="2d"] .about-detail-2d-shield {
+    display: block;
+}
+
+/* 3D / 2D Segmented Toggle on the Left */
+.model-dim-toggle {
+    position: absolute;
+    left: 4px;
+    top: 22px;
+    z-index: 10;
+    display: inline-flex;
+    align-items: center;
+    padding: 3px;
+    border-radius: 9999px;
+    border: 1px solid var(--line, #e6e6ec);
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+}
+
+[data-theme="dark"] .model-dim-toggle,
+.dark .model-dim-toggle {
+    background: rgba(22, 25, 31, 0.88);
+    border-color: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42);
+}
+
+.model-dim-thumb {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: calc(50% - 3px);
+    height: calc(100% - 6px);
+    border-radius: 9999px;
+    background: #2f83f7;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.model-dim-toggle.is-2d .model-dim-thumb {
+    transform: translateX(100%);
+}
+
+.model-dim-btn {
+    position: relative;
+    z-index: 2;
+    min-width: 44px;
+    padding: 0.34rem 0.72rem;
+    border: none;
+    background: transparent;
+    color: var(--ink-muted, #64748b);
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.model-dim-btn.is-active {
+    color: #ffffff;
+}
+
+.about-detail-model-wrap model-viewer:focus,
+.about-detail-model-wrap model-viewer:focus-visible {
+    outline: none !important;
+}
+
+.about-detail-model-fallback[hidden] {
+    display: none !important;
+}
+
+.about-detail-model-fallback {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 2rem;
+    border-radius: 16px;
+    border: 1px dashed var(--line, #d4d4d8);
+    color: var(--ink-muted, #71717a);
+    font-size: 0.85rem;
+    text-align: center;
+}
+
+.about-detail-model-fallback i {
+    font-size: 1.75rem;
+    color: #2f83f7;
+}
+
+.about-detail-card {
+    background: var(--surface, #ffffff);
+    border: 1px solid var(--line, #e6e6ec);
+    border-radius: 16px;
+    padding: 1.75rem;
+    box-shadow: 0 12px 30px -12px rgba(15, 23, 42, 0.12);
+    color: var(--ink, #111113);
+}
+
+[data-theme="dark"] .about-detail-card,
+.dark .about-detail-card {
+    background: #16191f;
+    border-color: rgba(255, 255, 255, 0.1);
+    color: #f1f3f5;
+    box-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.55);
+}
+
+.about-detail-title {
+    margin: 0 0 1.25rem;
+    font-size: 1.45rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.vitals-section {
+    border-top: 1px solid var(--line, #e6e6ec);
+    padding-top: 1.15rem;
+}
+
+[data-theme="dark"] .vitals-section,
+.dark .vitals-section {
+    border-top-color: rgba(255, 255, 255, 0.09);
+}
+
+.vitals-heading {
+    margin: 0 0 0.9rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #2f83f7;
+}
+
+.vitals-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
+}
+
+.vital-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 0.85rem 0.95rem;
+    border-radius: 12px;
+    border: 1px solid var(--line, #e6e6ec);
+    background: var(--bg-alt, #f8f9fb);
+}
+
+[data-theme="dark"] .vital-item,
+.dark .vital-item {
+    background: rgba(255, 255, 255, 0.03);
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+.vital-item--wide {
+    grid-column: 1 / -1;
+}
+
+.vital-pulse-icon {
+    color: #2f83f7;
+}
+
+/* Outfit Indicator Dots (Hotspots) over 3D/2D Model */
+.model-hotspots {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 8;
+}
+
+.model-hotspot {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    pointer-events: auto;
+    background: transparent;
+    border: none;
+    padding: 8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.model-hotspot-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 9999px;
+    background: #ffffff;
+    border: 2.5px solid #2f83f7;
+    box-shadow: 0 0 0 4px rgba(47, 131, 247, 0.25), 0 4px 10px rgba(0, 0, 0, 0.35);
+    animation: hotspotPulse 2s ease-in-out infinite;
+    transition: transform 0.18s ease, background 0.18s ease;
+}
+
+.model-hotspot:hover .model-hotspot-dot,
+.model-hotspot:focus-visible .model-hotspot-dot,
+.model-hotspot.is-open .model-hotspot-dot {
+    transform: scale(1.28);
+    background: #2f83f7;
+    border-color: #ffffff;
+}
+
+@keyframes hotspotPulse {
+    0%, 100% { box-shadow: 0 0 0 3px rgba(47, 131, 247, 0.28), 0 4px 10px rgba(0, 0, 0, 0.35); }
+    50% { box-shadow: 0 0 0 8px rgba(47, 131, 247, 0.08), 0 4px 10px rgba(0, 0, 0, 0.35); }
+}
+
+.model-hotspot-label {
+    position: absolute;
+    left: calc(100% + 4px);
+    top: 50%;
+    transform: translateY(-50%) translateX(-4px);
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: rgba(17, 22, 29, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+    font-size: 0.74rem;
+    font-weight: 600;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+    transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.model-hotspot.is-open .model-hotspot-label {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0);
+}
+
+.vital-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--ink-muted, #64748b);
+}
+
+.vital-heart-icon {
+    color: #ef4444;
+    animation: vitalHeartBeat 1.2s ease-in-out infinite;
+}
+
+@keyframes vitalHeartBeat {
+    0%, 100% { transform: scale(1); }
+    20% { transform: scale(1.18); }
+    40% { transform: scale(1); }
+    60% { transform: scale(1.12); }
+}
+
+.vital-value {
+    font-size: 1.12rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.vital-value small {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--ink-muted, #64748b);
+    margin-left: 0.15rem;
+}
+
+@media (max-width: 768px) {
+    .about-detail-layout {
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+    }
+
+    .about-detail-model-wrap {
+        height: 520px;
+        min-height: 480px;
+        margin-left: 0;
+    }
+
+    .vitals-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}

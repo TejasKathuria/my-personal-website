@@ -1814,7 +1814,7 @@ class IPodClassic {
                         </div>
                         <p class="pointer-hero-copy">
                             Hi, I’m
-                            <span class="pointer-entity" tabindex="0">
+                            <span class="pointer-entity" id="tejas-secret-trigger" tabindex="0">
                                 <span class="pointer-entity-avatar">
                                     <img src="other_assets/tejas_profile.jpg" alt="Tejas Kathuria" />
                                 </span>
@@ -1901,6 +1901,24 @@ class IPodClassic {
 
         const titleEl = document.getElementById('ipod-zoom-title');
         if (titleEl) titleEl.textContent = "Tejas Kathuria — Expanded View";
+
+        const secretTrigger = bodyEl.querySelector('#tejas-secret-trigger');
+        if (secretTrigger) {
+            let clickCount = 0;
+            let resetTimer = null;
+            secretTrigger.addEventListener('click', () => {
+                clickCount += 1;
+                clearTimeout(resetTimer);
+                if (clickCount >= 4) {
+                    clickCount = 0;
+                    this.openExpandedSubpage('detail');
+                    return;
+                }
+                resetTimer = setTimeout(() => {
+                    clickCount = 0;
+                }, 1800);
+            });
+        }
 
         bodyEl.querySelectorAll('.pointer-entity').forEach((entity) => {
             const updateDims = () => {
@@ -2119,6 +2137,179 @@ class IPodClassic {
                     }
                 });
             }
+        } else if (pageId === 'detail') {
+            if (titleEl) titleEl.textContent = 'About me in detail';
+            if (this.vitalsBeatsTimer) {
+                clearInterval(this.vitalsBeatsTimer);
+                this.vitalsBeatsTimer = null;
+            }
+            if (!window.customElements || !window.customElements.get('model-viewer')) {
+                if (!document.querySelector('script[data-model-viewer]')) {
+                    const mvScript = document.createElement('script');
+                    mvScript.type = 'module';
+                    mvScript.dataset.modelViewer = '1';
+                    mvScript.src = 'https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js';
+                    document.head.appendChild(mvScript);
+                }
+            }
+            const heartRate = Math.floor(Math.random() * (110 - 95 + 1)) + 95;
+            const now = new Date();
+            const minsSinceMidnight = now.getHours() * 60 + now.getMinutes();
+            let heartbeatsToday = Math.round(minsSinceMidnight * (heartRate * 0.78) + now.getSeconds() * (heartRate / 60));
+            const heightCm = 172.5;
+            const weightKg = 69;
+            const heightM = heightCm / 100;
+            const bmi = (weightKg / (heightM * heightM)).toFixed(1);
+
+            bodyEl.innerHTML = `
+                <section class="section-block" style="animation: fadeIn 0.25s ease;">
+                    <div class="about-detail-layout">
+                        <div class="about-detail-model-wrap" data-mode="3d" id="about-detail-stage">
+                            <div class="model-dim-toggle" id="model-dim-toggle" role="group" aria-label="Toggle 3D or 2D view">
+                                <span class="model-dim-thumb" aria-hidden="true"></span>
+                                <button type="button" class="model-dim-btn is-active" data-dim="3d">3D</button>
+                                <button type="button" class="model-dim-btn" data-dim="2d">2D</button>
+                            </div>
+                            <model-viewer
+                                id="tejas-3d-model"
+                                src="my3dmodel.glb?v=14"
+                                alt="Tejas Kathuria 3D Model"
+                                camera-controls
+                                disable-zoom
+                                camera-orbit="-25deg 86deg 105%"
+                                field-of-view="28deg"
+                                shadow-intensity="0"
+                                render-scale="1"
+                                exposure="0.95"
+                                interaction-prompt="none">
+                            </model-viewer>
+                            <canvas id="tejas-2d-model" class="about-detail-2d-img" aria-label="Tejas Kathuria 2D"></canvas>
+                            <div class="about-detail-2d-shield" id="tejas-2d-shield" aria-hidden="true"></div>
+                            <div class="model-hotspots" aria-label="Outfit highlights">
+                                <button type="button" class="model-hotspot" style="top: 33%; left: 50%;" aria-label="Calvin Klein Men Sweatshirt">
+                                    <span class="model-hotspot-dot"></span>
+                                    <span class="model-hotspot-label">Calvin Klein Men Sweatshirt</span>
+                                </button>
+                                <button type="button" class="model-hotspot" style="top: 56%; left: 48%;" aria-label="UNIQLO Pants">
+                                    <span class="model-hotspot-dot"></span>
+                                    <span class="model-hotspot-label">UNIQLO Pants</span>
+                                </button>
+                                <button type="button" class="model-hotspot" style="top: 83%; left: 53%;" aria-label="Nike Air Jordan Chicago Lost & Found highs">
+                                    <span class="model-hotspot-dot"></span>
+                                    <span class="model-hotspot-label">Nike Air Jordan Chicago Lost &amp; Found highs</span>
+                                </button>
+                            </div>
+                            <div class="about-detail-model-fallback" id="tejas-3d-fallback" hidden>
+                                <i class="fas fa-cube"></i>
+                                <span>Place <code>my3dmodel.glb</code> in the site root to view the 3D model.</span>
+                            </div>
+                        </div>
+
+                        <div class="about-detail-card">
+                            <h2 class="about-detail-title">About me in detail</h2>
+
+                            <div class="vitals-section">
+                                <h3 class="vitals-heading">Vitals</h3>
+                                <div class="vitals-grid">
+                                    <div class="vital-item">
+                                        <span class="vital-label"><i class="fas fa-heart-pulse vital-heart-icon"></i> Heart Rate</span>
+                                        <strong class="vital-value">${heartRate} <small>BPM</small></strong>
+                                    </div>
+                                    <div class="vital-item">
+                                        <span class="vital-label"><i class="fas fa-ruler-vertical"></i> Height</span>
+                                        <strong class="vital-value">172.5 CM <small>5'8"</small></strong>
+                                    </div>
+                                    <div class="vital-item">
+                                        <span class="vital-label"><i class="fas fa-weight-scale"></i> Weight</span>
+                                        <strong class="vital-value">69 Kgs</strong>
+                                    </div>
+                                    <div class="vital-item">
+                                        <span class="vital-label"><i class="fas fa-chart-line"></i> BMI</span>
+                                        <strong class="vital-value">${bmi} <small>Normal</small></strong>
+                                    </div>
+                                    <div class="vital-item vital-item--wide">
+                                        <span class="vital-label"><i class="fas fa-wave-square vital-pulse-icon"></i> Heartbeats Today</span>
+                                        <strong class="vital-value" id="vital-heartbeats-today">${heartbeatsToday.toLocaleString()} <small>beats</small></strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            `;
+
+            const beatsEl = document.getElementById('vital-heartbeats-today');
+            if (beatsEl) {
+                const beatIntervalMs = Math.max(450, Math.round(60000 / heartRate));
+                this.vitalsBeatsTimer = setInterval(() => {
+                    if (!document.getElementById('vital-heartbeats-today')) {
+                        clearInterval(this.vitalsBeatsTimer);
+                        this.vitalsBeatsTimer = null;
+                        return;
+                    }
+                    heartbeatsToday += 1;
+                    beatsEl.innerHTML = `${heartbeatsToday.toLocaleString()} <small>beats</small>`;
+                }, beatIntervalMs);
+            }
+
+            const mv = document.getElementById('tejas-3d-model');
+            const fb = document.getElementById('tejas-3d-fallback');
+            if (mv && fb) {
+                mv.addEventListener('error', () => {
+                    mv.style.display = 'none';
+                    fb.hidden = false;
+                });
+            }
+
+            const stage = document.getElementById('about-detail-stage');
+            const dimToggle = document.getElementById('model-dim-toggle');
+            const canvas2d = document.getElementById('tejas-2d-model');
+            const shield2d = document.getElementById('tejas-2d-shield');
+
+            if (canvas2d) {
+                const img2d = new Image();
+                img2d.onload = () => {
+                    canvas2d.width = img2d.naturalWidth;
+                    canvas2d.height = img2d.naturalHeight;
+                    const ctx = canvas2d.getContext('2d');
+                    if (ctx) ctx.drawImage(img2d, 0, 0);
+                };
+                img2d.src = 'my2dmodel.png?v=2';
+                ['contextmenu', 'dragstart', 'selectstart'].forEach((evt) => {
+                    canvas2d.addEventListener(evt, (e) => e.preventDefault());
+                });
+            }
+            if (shield2d) {
+                ['contextmenu', 'dragstart', 'selectstart'].forEach((evt) => {
+                    shield2d.addEventListener(evt, (e) => e.preventDefault());
+                });
+            }
+
+            if (stage && dimToggle) {
+                dimToggle.querySelectorAll('.model-dim-btn').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        const mode = btn.getAttribute('data-dim');
+                        if (!mode || stage.getAttribute('data-mode') === mode) return;
+                        this.audio.playButtonClick();
+                        stage.setAttribute('data-mode', mode);
+                        dimToggle.classList.toggle('is-2d', mode === '2d');
+                        dimToggle.querySelectorAll('.model-dim-btn').forEach((b) => {
+                            b.classList.toggle('is-active', b === btn);
+                        });
+                    });
+                });
+            }
+
+            const hotspots = Array.from(bodyEl.querySelectorAll('.model-hotspot'));
+            hotspots.forEach((spot) => {
+                spot.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.audio.playButtonClick();
+                    const willOpen = !spot.classList.contains('is-open');
+                    hotspots.forEach((s) => s.classList.remove('is-open'));
+                    if (willOpen) spot.classList.add('is-open');
+                });
+            });
         }
 
         const subpageBackBtn = document.getElementById('expanded-subpage-back-btn');
