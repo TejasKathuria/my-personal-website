@@ -1086,8 +1086,6 @@ body {
     height: 100%;
     object-fit: contain;
     display: block;
-}
-    display: block;
     transition: transform var(--transition-normal);
 }
 
@@ -1286,6 +1284,8 @@ body {
 
 .gh-tooltip {
     position: fixed;
+    top: 0;
+    left: 0;
     z-index: 9999;
     pointer-events: none;
     background: var(--ink);
@@ -1296,9 +1296,10 @@ body {
     padding: 0.35rem 0.65rem;
     border-radius: 0.35rem;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-    transform: translate(-50%, -130%);
+    transform: translate3d(-9999px, -9999px, 0) translate(-50%, -130%);
     opacity: 0;
-    transition: opacity 0.15s ease, transform 0.15s ease;
+    transition: opacity 0.15s ease;
+    will-change: transform, opacity;
     white-space: nowrap;
 }
 

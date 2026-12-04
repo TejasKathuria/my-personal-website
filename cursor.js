@@ -160,16 +160,25 @@
             smoothSpeed += (instSpeed - smoothSpeed) * speedLerp;
             const motionNorm = Math.min(1, Math.max(0, (smoothSpeed - 140) / 1600));
 
-            arrow.style.transform = `translate3d(${arrowX.toFixed(2)}px, ${arrowY.toFixed(2)}px, 0)`;
-            arrow.style.filter = motionNorm > 0.04 ? `blur(${(motionNorm * 0.75).toFixed(2)}px)` : 'none';
+            const moved = Math.abs(targetX - arrowX) > 0.02 ||
+                Math.abs(targetY - arrowY) > 0.02 ||
+                Math.abs(arrowX - ghost2X) > 0.02 ||
+                Math.abs(arrowY - ghost2Y) > 0.02 ||
+                Math.abs(targetX - glowX) > 0.02 ||
+                Math.abs(targetY - glowY) > 0.02 ||
+                smoothSpeed > 1;
 
-            ghost1.style.transform = `translate3d(${ghost1X.toFixed(2)}px, ${ghost1Y.toFixed(2)}px, 0)`;
-            ghost1.style.opacity = (motionNorm * 0.34).toFixed(3);
+            if (moved) {
+                arrow.style.transform = `translate3d(${arrowX.toFixed(2)}px, ${arrowY.toFixed(2)}px, 0)`;
 
-            ghost2.style.transform = `translate3d(${ghost2X.toFixed(2)}px, ${ghost2Y.toFixed(2)}px, 0)`;
-            ghost2.style.opacity = (motionNorm * 0.18).toFixed(3);
+                ghost1.style.transform = `translate3d(${ghost1X.toFixed(2)}px, ${ghost1Y.toFixed(2)}px, 0)`;
+                ghost1.style.opacity = (motionNorm * 0.34).toFixed(3);
 
-            glow.style.transform = `translate3d(${glowX.toFixed(2)}px, ${glowY.toFixed(2)}px, 0)`;
+                ghost2.style.transform = `translate3d(${ghost2X.toFixed(2)}px, ${ghost2Y.toFixed(2)}px, 0)`;
+                ghost2.style.opacity = (motionNorm * 0.18).toFixed(3);
+
+                glow.style.transform = `translate3d(${glowX.toFixed(2)}px, ${glowY.toFixed(2)}px, 0)`;
+            }
         }
 
         requestAnimationFrame(tick);

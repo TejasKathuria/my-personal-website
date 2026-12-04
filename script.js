@@ -33,6 +33,7 @@ class TLogoReveal {
         });
 
         this.cachedWindowHeight = window.innerHeight;
+        this.cachedSpacerHeight = this.elements.spacer ? this.elements.spacer.offsetHeight : (this.cachedWindowHeight * 1.8);
         this.state = {
             lastOffsets: new Float32Array(this.elements.layers.length).fill(-1),
             lastProgress: -1,
@@ -47,6 +48,7 @@ class TLogoReveal {
         window.addEventListener('scroll', () => this.requestTick(), { passive: true });
         window.addEventListener('resize', () => {
             this.cachedWindowHeight = window.innerHeight;
+            this.cachedSpacerHeight = this.elements.spacer ? this.elements.spacer.offsetHeight : (this.cachedWindowHeight * 1.8);
             this.requestTick();
         }, { passive: true });
     }
@@ -65,7 +67,7 @@ class TLogoReveal {
         if (!this.elements.spacer) return;
 
         const scrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
-        const spacerHeight = this.elements.spacer.offsetHeight || (this.cachedWindowHeight * 1.8);
+        const spacerHeight = this.cachedSpacerHeight || (this.cachedWindowHeight * 1.8);
         const runway = spacerHeight - this.cachedWindowHeight;
         const progress = Math.min(Math.max(scrollY / Math.max(runway, 1), 0), 1);
 
@@ -389,8 +391,7 @@ async function initGithubGrid() {
     }
 
     function updateTooltipPosition(e) {
-        tooltip.style.left = `${e.clientX}px`;
-        tooltip.style.top = `${e.clientY}px`;
+        tooltip.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0) translate(-50%, -130%)`;
     }
 
     // Delegated tooltip listeners so cloned grids (e.g. inside iPod zoomed view) also work
@@ -445,20 +446,6 @@ async function initGithubGrid() {
                     : day.date;
                 const label = `${day.count || 0} contribution${day.count === 1 ? '' : 's'} on ${formattedDate}`;
                 cell.setAttribute('aria-label', label);
-
-                cell.addEventListener('mouseenter', (e) => {
-                    tooltip.textContent = label;
-                    tooltip.classList.add('is-visible');
-                    updateTooltipPosition(e);
-                });
-
-                cell.addEventListener('mousemove', (e) => {
-                    updateTooltipPosition(e);
-                });
-
-                cell.addEventListener('mouseleave', () => {
-                    tooltip.classList.remove('is-visible');
-                });
 
                 col.appendChild(cell);
             });

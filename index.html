@@ -36,8 +36,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=18">
-    <link rel="stylesheet" href="ipod.css?v=54">
+    <link rel="stylesheet" href="style.css?v=19">
+    <link rel="stylesheet" href="ipod.css?v=62">
 </head>
 
 <body>
@@ -61,24 +61,31 @@
             <div class="meta-controls">
                 <!-- Cycle Finish Toggle -->
                 <button type="button" class="meta-btn" id="toggle-finish-btn" aria-label="Cycle Finish: Classic Silver"
-                    title="Finish: Classic Silver (Click to cycle)">
+                    data-tooltip="iPod Finish: Classic Silver">
                     <i class="fas fa-palette"></i>
                 </button>
 
                 <!-- Sound On / Off Toggle -->
                 <button type="button" class="meta-btn" id="toggle-sound-btn" aria-label="Toggle Click Wheel &amp; Audio"
-                    title="Toggle Click Wheel &amp; Audio">
+                    data-tooltip="Click Wheel Sound: On">
                     <i class="fas fa-volume-up"></i>
                 </button>
 
                 <!-- Expanded View Toggle -->
-                <button type="button" class="meta-btn" id="toggle-reader-btn" aria-label="Open Expanded Portfolio View"
-                    title="Open Expanded Portfolio View">
-                    <i class="fas fa-expand"></i>
-                </button>
+                <div class="meta-expand-wrap">
+                    <button type="button" class="meta-btn" id="toggle-reader-btn" aria-label="Open Expanded Portfolio View"
+                        data-tooltip="Expand Fullscreen View">
+                        <i class="fas fa-expand"></i>
+                    </button>
+                    <button type="button" class="expand-unlock-prompt" id="expand-unlock-prompt" aria-hidden="true">
+                        <i class="fas fa-arrow-up expand-prompt-arrow" aria-hidden="true"></i>
+                        <span>To view full website, tap here</span>
+                    </button>
+                </div>
 
                 <!-- Theme Switcher -->
-                <button type="button" class="meta-btn" id="theme-toggle" aria-label="Toggle theme" title="Toggle theme">
+                <button type="button" class="meta-btn" id="theme-toggle" aria-label="Switch Light / Dark Mode"
+                    data-tooltip="Switch Light / Dark Mode">
                     <span class="sun-svg">
                         <i class="fas fa-sun"></i>
                     </span>
@@ -96,11 +103,12 @@
                 <div class="ipod-edge-top">
                     <!-- Physical HOLD Slider Switch -->
                     <button type="button" class="ipod-hold-switch is-locked" id="ipod-hold-switch"
-                        aria-label="Unlock iPod HOLD switch" title="Tap to unlock iPod">
+                        aria-label="Tap to unlock iPod" title="Tap to unlock iPod">
                         <span class="hold-orange-reveal" aria-hidden="true"></span>
                         <span class="hold-slider-thumb" aria-hidden="true"></span>
-                        <span class="hold-label" aria-hidden="true">HOLD</span>
+                        <span class="hold-label" aria-hidden="true">TAP</span>
                         <span class="hold-tap-pill" id="hold-tap-pill">Tap to Unlock</span>
+                        <span class="hold-finger-demo" aria-hidden="true"><i class="fas fa-hand-pointer"></i></span>
                     </button>
                     <!-- 3.5mm Headphone Jack -->
                     <div class="ipod-headphone-jack" aria-hidden="true"></div>
@@ -245,8 +253,8 @@
                         style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;">About
                         Tejas</span>
                     <div class="meta-controls">
-                        <button type="button" class="meta-btn" id="zoom-theme-toggle" aria-label="Toggle theme"
-                            title="Toggle theme">
+                        <button type="button" class="meta-btn" id="zoom-theme-toggle" aria-label="Switch Light / Dark Mode"
+                            data-tooltip="Switch Light / Dark Mode">
                             <span class="sun-svg"><i class="fas fa-sun"></i></span>
                             <span class="moon-svg"><i class="fas fa-moon"></i></span>
                         </button>
@@ -614,10 +622,10 @@
     <div id="gh-tooltip" class="gh-tooltip" role="tooltip" aria-hidden="true"></div>
 
     <!-- Core Interactive Scripts -->
-    <script src="background-ripple.js?v=2"></script>
-    <script src="cursor.js?v=2"></script>
-    <script src="ipod.js?v=66"></script>
-    <script src="script.js?v=4"></script>
+    <script src="background-ripple.js?v=3"></script>
+    <script src="cursor.js?v=3"></script>
+    <script src="ipod.js?v=73"></script></script>
+    <script src="script.js?v=5"></script>
 </body>
 
 </html>

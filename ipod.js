@@ -573,19 +573,19 @@ class IPodClassic {
                 }
                 this.isDragging = true;
                 const rect = this.wheelEl.getBoundingClientRect();
-                const cx = rect.left + rect.width / 2;
-                const cy = rect.top + rect.height / 2;
+                this.wheelCenter = {
+                    cx: rect.left + rect.width / 2,
+                    cy: rect.top + rect.height / 2
+                };
                 const clientX = e.clientX ?? (e.touches && e.touches[0] ? e.touches[0].clientX : 0);
                 const clientY = e.clientY ?? (e.touches && e.touches[0] ? e.touches[0].clientY : 0);
-                this.startAngle = Math.atan2(clientY - cy, clientX - cx);
+                this.startAngle = Math.atan2(clientY - this.wheelCenter.cy, clientX - this.wheelCenter.cx);
                 this.accumulatedAngle = 0;
             };
 
             const onPointerMove = (e) => {
-                if (!this.isDragging) return;
-                const rect = this.wheelEl.getBoundingClientRect();
-                const cx = rect.left + rect.width / 2;
-                const cy = rect.top + rect.height / 2;
+                if (!this.isDragging || !this.wheelCenter) return;
+                const { cx, cy } = this.wheelCenter;
                 const clientX = e.clientX ?? (e.touches && e.touches[0] ? e.touches[0].clientX : 0);
                 const clientY = e.clientY ?? (e.touches && e.touches[0] ? e.touches[0].clientY : 0);
 
@@ -611,21 +611,36 @@ class IPodClassic {
 
             const onPointerUp = () => {
                 this.isDragging = false;
+                this.wheelCenter = null;
                 this.accumulatedAngle = 0;
             };
 
             this.wheelEl.addEventListener('pointerdown', onPointerDown);
-            window.addEventListener('pointermove', onPointerMove);
+            window.addEventListener('pointermove', onPointerMove, { passive: true });
             window.addEventListener('pointerup', onPointerUp);
             window.addEventListener('pointercancel', onPointerUp);
 
-            // Wheel gesture (mouse wheel over Click Wheel or iPod)
+            // Wheel gesture (mouse wheel / trackpad over Click Wheel with step accumulator)
+            let wheelDeltaAcc = 0;
+            let lastWheelSign = 0;
+            const WHEEL_STEP = 28;
             this.wheelEl.addEventListener('wheel', (e) => {
                 e.preventDefault();
-                if (e.deltaY > 0) {
-                    this.scrollDown();
-                } else if (e.deltaY < 0) {
-                    this.scrollUp();
+                const dy = e.deltaY;
+                if (!dy) return;
+                const sign = dy > 0 ? 1 : -1;
+                if (sign !== lastWheelSign) {
+                    wheelDeltaAcc = 0;
+                    lastWheelSign = sign;
+                }
+                wheelDeltaAcc += dy;
+                if (Math.abs(wheelDeltaAcc) >= WHEEL_STEP) {
+                    if (wheelDeltaAcc > 0) {
+                        this.scrollDown();
+                    } else {
+                        this.scrollUp();
+                    }
+                    wheelDeltaAcc = 0;
                 }
             }, { passive: false });
         }
@@ -716,10 +731,19 @@ class IPodClassic {
         }
 
         const readerToggle = document.getElementById('toggle-reader-btn');
+        const expandPrompt = document.getElementById('expand-unlock-prompt');
+        const openExpanded = () => {
+            if (expandPrompt) {
+                expandPrompt.classList.remove('is-visible');
+                expandPrompt.setAttribute('aria-hidden', 'true');
+            }
+            this.openEnlargedView('expanded', "Tejas Kathuria — Expanded View");
+        };
         if (readerToggle) {
-            readerToggle.addEventListener('click', () => {
-                this.openEnlargedView('expanded', "Tejas Kathuria — Expanded View");
-            });
+            readerToggle.addEventListener('click', openExpanded);
+        }
+        if (expandPrompt) {
+            expandPrompt.addEventListener('click', openExpanded);
         }
 
         // Zoom-into-screen / Expanded View back button
@@ -1002,7 +1026,7 @@ class IPodClassic {
         if (finishBtn) {
             const names = { silver: 'Classic Silver', black: 'Stealth Black', u2: 'U2 Special Edition' };
             const name = names[this.currentFinish];
-            finishBtn.title = `Finish: ${name} (Click to cycle)`;
+            finishBtn.setAttribute('data-tooltip', `iPod Finish: ${name}`);
             finishBtn.setAttribute('aria-label', `Cycle Finish: ${name}`);
         }
     }
@@ -1016,7 +1040,9 @@ class IPodClassic {
             soundBtn.innerHTML = this.soundEnabled
                 ? `<i class="fas fa-volume-up"></i>`
                 : `<i class="fas fa-volume-mute"></i>`;
-            soundBtn.title = this.soundEnabled ? 'Sound ON (Click to mute)' : 'Muted (Click to unmute)';
+            const soundLabel = this.soundEnabled ? 'Click Wheel Sound: On' : 'Click Wheel Sound: Muted';
+            soundBtn.setAttribute('data-tooltip', soundLabel);
+            soundBtn.setAttribute('aria-label', soundLabel);
         }
     }
 
@@ -1093,6 +1119,11 @@ class IPodClassic {
             popup.classList.add('is-visible');
             popup.setAttribute('aria-hidden', 'false');
         }
+        const expandPrompt = document.getElementById('expand-unlock-prompt');
+        if (expandPrompt) {
+            expandPrompt.classList.add('is-visible');
+            expandPrompt.setAttribute('aria-hidden', 'false');
+        }
     }
 
     hideUnlockGuide() {
@@ -1102,6 +1133,11 @@ class IPodClassic {
         if (popup) {
             popup.classList.remove('is-visible');
             popup.setAttribute('aria-hidden', 'true');
+        }
+        const expandPrompt = document.getElementById('expand-unlock-prompt');
+        if (expandPrompt) {
+            expandPrompt.classList.remove('is-visible');
+            expandPrompt.setAttribute('aria-hidden', 'true');
         }
     }
 
@@ -1118,15 +1154,21 @@ class IPodClassic {
     renderLockedScreen() {
         this.setHeader("Tejas's iPod");
         this.screenEl.innerHTML = `
-            <div class="ipod-lock-screen">
+            <div class="ipod-lock-screen" role="button" tabindex="0" aria-label="Tap to unlock iPod">
                 <div class="lock-arrow-up"><i class="fas fa-arrow-up"></i></div>
                 <div class="lock-icon-badge">
                     <i class="fas fa-lock"></i>
                 </div>
-                <h3 class="lock-title">HOLD · Locked</h3>
-                <p class="lock-subtitle">Tap the <strong>HOLD slider</strong> on the top edge of the iPod to unlock</p>
+                <h3 class="lock-title">Tap to Unlock</h3>
+                <p class="lock-subtitle">Tap the <strong>TAP</strong> switch on the top edge — or tap here — to unlock</p>
             </div>
         `;
+        const lockEl = this.screenEl.querySelector('.ipod-lock-screen');
+        if (lockEl) {
+            lockEl.addEventListener('click', () => {
+                if (this.isLocked) this.toggleLock();
+            });
+        }
     }
 
     // -------------------------------------------------------------
@@ -1931,6 +1973,40 @@ class IPodClassic {
             entity.addEventListener('focus', updateDims);
         });
 
+        const alignHeroToGrid = () => {
+            const heroSec = bodyEl.querySelector('.pointer-hero-section');
+            const copyEl = bodyEl.querySelector('.pointer-hero-copy');
+            const chromeEl = document.getElementById('ipod-zoom-chrome');
+            if (!heroSec || !copyEl) return;
+
+            const CELL = 60;
+            heroSec.style.setProperty('--grid-snap-x', '0px');
+            heroSec.style.setProperty('--grid-snap-y', '0px');
+
+            const rect = copyEl.getBoundingClientRect();
+            const scrollY = chromeEl ? chromeEl.scrollTop : 0;
+
+            // Snap vertical start of the 60px-line-height copy to the nearest 60px grid row
+            const baseTop = rect.top + scrollY;
+            const remY = ((baseTop % CELL) + CELL) % CELL;
+            const snapY = remY <= CELL / 2 ? -remY : CELL - remY;
+            heroSec.style.setProperty('--grid-snap-y', `${Math.round(snapY)}px`);
+
+            // On wider screens, snap left edge of copy to the nearest 60px vertical grid line
+            if (window.innerWidth >= 640) {
+                const remX = ((rect.left % CELL) + CELL) % CELL;
+                const snapX = remX <= CELL / 2 ? -remX : CELL - remX;
+                heroSec.style.setProperty('--grid-snap-x', `${Math.round(snapX)}px`);
+            }
+        };
+
+        requestAnimationFrame(alignHeroToGrid);
+        if (this._heroGridResizeHandler) {
+            window.removeEventListener('resize', this._heroGridResizeHandler);
+        }
+        this._heroGridResizeHandler = alignHeroToGrid;
+        window.addEventListener('resize', this._heroGridResizeHandler, { passive: true });
+
         const tiles = Array.from(bodyEl.querySelectorAll('.expanded-tile'));
         const isTouch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
         const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2143,15 +2219,6 @@ class IPodClassic {
                 clearInterval(this.vitalsBeatsTimer);
                 this.vitalsBeatsTimer = null;
             }
-            if (!window.customElements || !window.customElements.get('model-viewer')) {
-                if (!document.querySelector('script[data-model-viewer]')) {
-                    const mvScript = document.createElement('script');
-                    mvScript.type = 'module';
-                    mvScript.dataset.modelViewer = '1';
-                    mvScript.src = 'https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js';
-                    document.head.appendChild(mvScript);
-                }
-            }
             const heartRate = Math.floor(Math.random() * (110 - 95 + 1)) + 95;
             const now = new Date();
             const minsSinceMidnight = now.getHours() * 60 + now.getMinutes();
@@ -2164,25 +2231,7 @@ class IPodClassic {
             bodyEl.innerHTML = `
                 <section class="section-block" style="animation: fadeIn 0.25s ease;">
                     <div class="about-detail-layout">
-                        <div class="about-detail-model-wrap" data-mode="3d" id="about-detail-stage">
-                            <div class="model-dim-toggle" id="model-dim-toggle" role="group" aria-label="Toggle 3D or 2D view">
-                                <span class="model-dim-thumb" aria-hidden="true"></span>
-                                <button type="button" class="model-dim-btn is-active" data-dim="3d">3D</button>
-                                <button type="button" class="model-dim-btn" data-dim="2d">2D</button>
-                            </div>
-                            <model-viewer
-                                id="tejas-3d-model"
-                                src="my3dmodel.glb?v=14"
-                                alt="Tejas Kathuria 3D Model"
-                                camera-controls
-                                disable-zoom
-                                camera-orbit="-25deg 86deg 105%"
-                                field-of-view="28deg"
-                                shadow-intensity="0"
-                                render-scale="1"
-                                exposure="0.95"
-                                interaction-prompt="none">
-                            </model-viewer>
+                        <div class="about-detail-model-wrap" data-mode="2d" id="about-detail-stage">
                             <canvas id="tejas-2d-model" class="about-detail-2d-img" aria-label="Tejas Kathuria 2D"></canvas>
                             <div class="about-detail-2d-shield" id="tejas-2d-shield" aria-hidden="true"></div>
                             <div class="model-hotspots" aria-label="Outfit highlights">
@@ -2198,14 +2247,6 @@ class IPodClassic {
                                     <span class="model-hotspot-dot"></span>
                                     <span class="model-hotspot-label">Nike Air Jordan Chicago Lost &amp; Found highs</span>
                                 </button>
-                            </div>
-                            <div class="model-loading-pill" id="tejas-3d-loader" aria-live="polite">
-                                <span class="model-loading-spinner" aria-hidden="true"></span>
-                                <span>Loading myself..</span>
-                            </div>
-                            <div class="about-detail-model-fallback" id="tejas-3d-fallback" hidden>
-                                <i class="fas fa-cube"></i>
-                                <span>Place <code>my3dmodel.glb</code> in the site root to view the 3D model.</span>
                             </div>
                         </div>
 
@@ -2256,24 +2297,6 @@ class IPodClassic {
                 }, beatIntervalMs);
             }
 
-            const mv = document.getElementById('tejas-3d-model');
-            const fb = document.getElementById('tejas-3d-fallback');
-            const loader = document.getElementById('tejas-3d-loader');
-            const hideLoader = () => {
-                if (loader) loader.classList.add('is-hidden');
-            };
-            if (mv) {
-                if (mv.loaded) hideLoader();
-                mv.addEventListener('load', hideLoader);
-                mv.addEventListener('error', () => {
-                    hideLoader();
-                    mv.style.display = 'none';
-                    if (fb) fb.hidden = false;
-                });
-            }
-
-            const stage = document.getElementById('about-detail-stage');
-            const dimToggle = document.getElementById('model-dim-toggle');
             const canvas2d = document.getElementById('tejas-2d-model');
             const shield2d = document.getElementById('tejas-2d-shield');
 
@@ -2293,21 +2316,6 @@ class IPodClassic {
             if (shield2d) {
                 ['contextmenu', 'dragstart', 'selectstart'].forEach((evt) => {
                     shield2d.addEventListener(evt, (e) => e.preventDefault());
-                });
-            }
-
-            if (stage && dimToggle) {
-                dimToggle.querySelectorAll('.model-dim-btn').forEach((btn) => {
-                    btn.addEventListener('click', () => {
-                        const mode = btn.getAttribute('data-dim');
-                        if (!mode || stage.getAttribute('data-mode') === mode) return;
-                        this.audio.playButtonClick();
-                        stage.setAttribute('data-mode', mode);
-                        dimToggle.classList.toggle('is-2d', mode === '2d');
-                        dimToggle.querySelectorAll('.model-dim-btn').forEach((b) => {
-                            b.classList.toggle('is-active', b === btn);
-                        });
-                    });
                 });
             }
 

@@ -18,6 +18,7 @@
             this.dpr = 1;
             this.cols = 0;
             this.rows = 0;
+            this.canvasRect = null;
 
             this.hoverCell = null; // { r, c }
             this.hoverPos = null;  // { x, y }
@@ -50,6 +51,7 @@
 
             this.cols = Math.ceil(w / CELL_SIZE) + 1;
             this.rows = Math.ceil(h / CELL_SIZE) + 1;
+            this.canvasRect = this.canvas.getBoundingClientRect();
 
             this.draw(performance.now());
         }
@@ -80,7 +82,7 @@
                     }
                     return;
                 }
-                const rect = this.canvas.getBoundingClientRect();
+                const rect = this.canvasRect || this.canvas.getBoundingClientRect();
                 const x = e.clientX - rect.left;
                 const y = e.clientY - rect.top;
                 if (x < 0 || y < 0 || x > rect.width || y > rect.height) {
@@ -118,6 +120,10 @@
                 if (this.ripples.length > 4) this.ripples.shift();
                 this.ensureAnimating();
             });
+
+            window.addEventListener('scroll', () => {
+                this.canvasRect = this.canvas.getBoundingClientRect();
+            }, { passive: true });
 
             let resizeTimer = null;
             window.addEventListener('resize', () => {
@@ -201,10 +207,6 @@
                 const rMax = Math.min(this.rows, Math.ceil((hy + glowRadius) / CELL_SIZE));
 
                 ctx.save();
-                ctx.strokeStyle = grad;
-                ctx.lineWidth = 1.25;
-                ctx.shadowColor = `rgba(${accentRgb}, ${(0.45 * this.hoverAlpha).toFixed(3)})`;
-                ctx.shadowBlur = 6;
                 ctx.beginPath();
                 for (let c = cMin; c <= cMax; c++) {
                     const gx = c * CELL_SIZE + 0.5;
@@ -216,6 +218,12 @@
                     ctx.moveTo(Math.max(0, hx - glowRadius), gy);
                     ctx.lineTo(Math.min(this.width, hx + glowRadius), gy);
                 }
+                ctx.strokeStyle = grad;
+                ctx.lineWidth = 3.5;
+                ctx.globalAlpha = 0.25;
+                ctx.stroke();
+                ctx.lineWidth = 1.25;
+                ctx.globalAlpha = 1;
                 ctx.stroke();
                 ctx.restore();
             }
