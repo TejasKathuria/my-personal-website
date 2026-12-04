@@ -1914,6 +1914,11 @@ class IPodClassic {
                             <h3 class="expanded-tile-title">My Gear</h3>
                         </button>
 
+                        <a href="resume.pdf" target="_blank" rel="noopener noreferrer" class="expanded-tile">
+                            <div class="expanded-tile-icon"><i class="fas fa-file-lines"></i></div>
+                            <h3 class="expanded-tile-title">Resume</h3>
+                        </a>
+
                         <button type="button" class="expanded-tile" data-page="socials">
                             <div class="expanded-tile-icon"><i class="fas fa-share-nodes"></i></div>
                             <h3 class="expanded-tile-title">Socials</h3>
