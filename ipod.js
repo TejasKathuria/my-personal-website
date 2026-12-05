@@ -2040,8 +2040,9 @@ class IPodClassic {
                 const rotX = (-ny * 12).toFixed(2);
                 tile.style.transform = `translate3d(${moveX}px, ${moveY}px, 0) rotateX(${rotX}deg) rotateY(${rotY}deg) scale(1.045)`;
 
+                const rowIdx = Math.floor(idx / 3);
                 tiles.forEach((other, j) => {
-                    if (j === idx) return;
+                    if (j === idx || Math.floor(j / 3) !== rowIdx) return;
                     const dist = j - idx;
                     const shift = (dist > 0 ? 1 : -1) * Math.max(2, 6 - Math.abs(dist) * 1.5);
                     other.style.transform = `translate3d(${shift.toFixed(1)}px, 0, 0)`;

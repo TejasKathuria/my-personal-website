@@ -2701,8 +2701,8 @@ html.has-fluent-cursor * {
    -------------------------------------------------------------------------- */
 .expanded-tiles-grid {
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 0.75rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.85rem;
     margin-top: 2rem;
     margin-bottom: 2rem;
     perspective: 900px;
@@ -2713,12 +2713,14 @@ html.has-fluent-cursor * {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
+    justify-content: flex-start;
     gap: 0.45rem;
-    padding: 1rem 0.95rem;
+    padding: 1.05rem 1.1rem;
     border-radius: 14px;
     border: 1px solid var(--line, #e6e6ec);
     background: var(--surface, #ffffff);
     color: var(--ink, #111113);
+    font-family: inherit;
     text-align: left;
     text-decoration: none;
     cursor: pointer;
