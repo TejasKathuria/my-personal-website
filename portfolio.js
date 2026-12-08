@@ -1,0 +1,721 @@
+(function () {
+    const PDF_ICON_DATA_URI = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140" fill="none"><rect width="120" height="140" rx="16" fill="#f4f4f6"/><path d="M24 14h50l26 26v82a6 6 0 0 1-6 6H24a6 6 0 0 1-6-6V20a6 6 0 0 1 6-6Z" fill="#ffffff" stroke="#d4d4d8" stroke-width="3"/><path d="M74 14v22a4 4 0 0 0 4 4h22" fill="#e4e4e7"/><rect x="26" y="60" width="68" height="28" rx="6" fill="#ef4444"/><text x="60" y="80" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="18" font-weight="800" letter-spacing="1">PDF</text><path d="M32 104h56M32 114h38" stroke="#a1a1aa" stroke-width="4" stroke-linecap="round"/></svg>`);
+
+    const FOLDERS = {
+        about: {
+            ctaLabel: 'Open Resume',
+            ctaHref: 'resume.pdf',
+            items: [
+                {
+                    img: 'watercolor portrait.png',
+                    caption: 'Tejas Kathuria — AI & Software Engineer based in India.'
+                },
+                {
+                    img: 'Stickers/macbooksticker.png',
+                    caption: 'Building autonomous AI agents, macOS/SwiftUI apps & cloud systems.'
+                },
+                {
+                    img: PDF_ICON_DATA_URI,
+                    caption: 'Resume (PDF) — Click "Open Resume" below to view full CV.'
+                }
+            ]
+        },
+        projects: {
+            ctaLabel: 'View GitHub Activity',
+            ctaAction: () => {
+                closeSpotlight();
+                document.getElementById('activity')?.scrollIntoView({ behavior: 'smooth' });
+            },
+            items: [
+                {
+                    img: 'other_assets/logo_popcorn.png',
+                    caption: 'Popcorn — Playful companion app with crisp visual identity.'
+                },
+                {
+                    img: 'other_assets/logo_magpulse.png',
+                    caption: 'MagPulse — Dynamic pulse lighting effects for your MacBook MagSafe LED.'
+                },
+                {
+                    img: 'other_assets/logo_lightboard.png',
+                    caption: 'LightBoard — Dynamic backlit keyboard effects for MacBook (Swift).'
+                },
+                {
+                    img: 'Stickers/cutestickerm.png',
+                    caption: 'LLM Clinic — AI agents enacting doctors & treating simulated patients.'
+                }
+            ]
+        },
+        playground: {
+            ctaLabel: 'View certifications',
+            ctaAction: () => {
+                closeSpotlight();
+                openPlayground();
+            },
+            items: [
+                {
+                    img: 'awards/Harvard University.png',
+                    caption: 'Harvard University — CS50 Introduction to Computer Science.'
+                },
+                {
+                    img: 'awards/intel_certificate.png',
+                    caption: 'Intel Corporation — Artificial Intelligence & Foundations.'
+                },
+                {
+                    img: 'awards/microsoft_certificate.png',
+                    caption: 'Microsoft Certified — Azure Fundamentals & Cloud Infrastructure.'
+                },
+                {
+                    img: 'awards/guvi_certificate.png',
+                    caption: 'GUVI & IITM Research Park — Python Programming & AI.'
+                }
+            ]
+        },
+        contact: {
+            ctaLabel: 'Open Resume',
+            ctaHref: 'resume.pdf',
+            items: [
+                {
+                    img: 'Stickers/mailsticker.png',
+                    caption: 'Email me directly at work.tejaskathuria@gmail.com'
+                },
+                {
+                    img: 'Stickers/youtubesticker.png',
+                    caption: 'YouTube (@TejasKathuria) — Tech reviews, builds & experiments.'
+                },
+                {
+                    img: 'Stickers/musicsticker.png',
+                    caption: 'Also on GitHub, LinkedIn, X (@tejaskathuria_) & Instagram.'
+                }
+            ]
+        }
+    };
+
+    const PLAYGROUND_ITEMS = [
+        { img: 'other_assets/logo_popcorn.png', label: 'Popcorn', sub: 'App & UI', href: 'https://github.com/TejasKathuria' },
+        { img: 'other_assets/logo_magpulse.png', label: 'MagPulse', sub: 'Swift · MagSafe', href: 'https://github.com/TejasKathuria/magpulse' },
+        { img: 'other_assets/logo_lightboard.png', label: 'LightBoard', sub: 'Swift · macOS', href: 'https://github.com/TejasKathuria/LightBoard' },
+        { img: 'Stickers/cutestickerm.png', label: 'LLM Clinic', sub: 'TypeScript · AI', href: 'https://github.com/TejasKathuria/LLM-Clinic' },
+        { img: 'Stickers/swiftui sticker.png', label: 'Drift', sub: 'SwiftUI · Motion', href: 'https://github.com/TejasKathuria/Driftapp' },
+        { img: 'Stickers/plantsticker.png', label: 'StillRoom', sub: 'Minimal Web UI', href: 'https://github.com/TejasKathuria/StillRoom' },
+        { img: 'Stickers/macbooksticker.png', label: 'LightBoard CLI', sub: 'macOS Hardware', href: 'https://github.com/TejasKathuria/LightBoard' },
+        { img: 'other_assets/tejas_logo.png', label: 'Personal Portfolio', sub: 'WebGL2 · GLSL', href: 'https://github.com/TejasKathuria/my-personal-website' },
+        { img: 'Stickers/youtubesticker.png', label: 'All Repositories', sub: '@TejasKathuria on GitHub', href: 'https://github.com/TejasKathuria' },
+        { img: 'Stickers/mailsticker.png', label: 'Open Source', sub: 'github.com/TejasKathuria', href: 'https://github.com/TejasKathuria' }
+    ];
+
+    const spotlightEl = document.getElementById('spotlight-overlay');
+    const spotlightImg = document.getElementById('spotlight-img');
+    const spotlightCaption = document.getElementById('spotlight-caption');
+    const spotlightThumbs = document.getElementById('spotlight-thumbs');
+    const spotlightPrimaryBtn = document.getElementById('spotlight-primary-btn');
+    const spotlightCloseBtn = document.getElementById('spotlight-close-btn');
+    const spotlightPrevBtn = document.getElementById('spotlight-prev-btn');
+    const spotlightNextBtn = document.getElementById('spotlight-next-btn');
+
+    let activeFolderKey = 'about';
+    let activeItemIdx = 0;
+
+    function renderSpotlight() {
+        const folder = FOLDERS[activeFolderKey];
+        if (!folder || !spotlightEl) return;
+        const item = folder.items[activeItemIdx] || folder.items[0];
+
+        spotlightImg.src = item.img;
+        spotlightImg.alt = item.caption;
+        spotlightCaption.textContent = item.caption;
+
+        if (folder.ctaHref) {
+            spotlightPrimaryBtn.href = folder.ctaHref;
+            spotlightPrimaryBtn.target = '_blank';
+            spotlightPrimaryBtn.rel = 'noopener noreferrer';
+            spotlightPrimaryBtn.onclick = null;
+        } else {
+            spotlightPrimaryBtn.removeAttribute('href');
+            spotlightPrimaryBtn.removeAttribute('target');
+            spotlightPrimaryBtn.removeAttribute('rel');
+            spotlightPrimaryBtn.onclick = (e) => {
+                e.preventDefault();
+                folder.ctaAction?.();
+            };
+        }
+        spotlightPrimaryBtn.textContent = folder.ctaLabel;
+
+        spotlightThumbs.innerHTML = '';
+        folder.items.forEach((entry, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `spotlight-thumb${idx === activeItemIdx ? ' is-active' : ''}`;
+            btn.setAttribute('aria-label', `Preview ${idx + 1}`);
+            btn.innerHTML = `<img src="${entry.img}" alt="" />`;
+            btn.addEventListener('click', () => {
+                activeItemIdx = idx;
+                renderSpotlight();
+            });
+            spotlightThumbs.appendChild(btn);
+        });
+    }
+
+    function openSpotlight(folderKey, startIdx = 0) {
+        if (!FOLDERS[folderKey]) return;
+        activeFolderKey = folderKey;
+        activeItemIdx = startIdx;
+        renderSpotlight();
+        spotlightEl.classList.add('is-open');
+        spotlightEl.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('is-modal-open');
+    }
+
+    function closeSpotlight() {
+        if (!spotlightEl) return;
+        spotlightEl.classList.remove('is-open');
+        spotlightEl.setAttribute('aria-hidden', 'true');
+        document.body.classList.remove('is-modal-open');
+    }
+
+    document.querySelectorAll('.folder-card').forEach((card) => {
+        card.addEventListener('click', () => {
+            const key = card.getAttribute('data-folder');
+            if (key === 'about') {
+                document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' });
+                return;
+            }
+            if (key === 'projects') {
+                window.location.href = 'projects.html';
+                return;
+            }
+            if (key === 'playground') {
+                window.location.href = 'certifications.html';
+                return;
+            }
+            if (key) openSpotlight(key, 0);
+        });
+    });
+
+    spotlightPrevBtn?.addEventListener('click', () => {
+        const items = FOLDERS[activeFolderKey]?.items || [];
+        activeItemIdx = (activeItemIdx - 1 + items.length) % items.length;
+        renderSpotlight();
+    });
+
+    spotlightNextBtn?.addEventListener('click', () => {
+        const items = FOLDERS[activeFolderKey]?.items || [];
+        activeItemIdx = (activeItemIdx + 1) % items.length;
+        renderSpotlight();
+    });
+
+    spotlightCloseBtn?.addEventListener('click', closeSpotlight);
+    spotlightEl?.addEventListener('click', (e) => {
+        if (e.target === spotlightEl) closeSpotlight();
+    });
+
+    // =========================================================================
+    // Menu Dropdown & Top Bar
+    // =========================================================================
+    const menuBtn = document.getElementById('menu-toggle-btn');
+    const menuDropdown = document.getElementById('nav-dropdown');
+    const brandPill = document.getElementById('brand-home-pill');
+
+    function closeMenu() {
+        menuDropdown?.classList.remove('is-open');
+        menuBtn?.setAttribute('aria-expanded', 'false');
+    }
+
+    menuBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const willOpen = !menuDropdown.classList.contains('is-open');
+        menuDropdown.classList.toggle('is-open', willOpen);
+        menuBtn.setAttribute('aria-expanded', String(willOpen));
+    });
+
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('.nav-pill-wrap')) closeMenu();
+    });
+
+    document.querySelectorAll('[data-nav-action]').forEach((el) => {
+        el.addEventListener('click', (e) => {
+            const act = el.getAttribute('data-nav-action');
+            closeMenu();
+            if (act === 'playground') {
+                e.preventDefault();
+                openPlayground();
+            } else if (act === 'projects' || act === 'about') {
+                closePlayground();
+            }
+        });
+    });
+
+    brandPill?.addEventListener('click', (e) => {
+        if (playgroundEl?.classList.contains('is-open')) {
+            e.preventDefault();
+            closePlayground();
+        }
+    });
+
+    // =========================================================================
+    // Interactive Dotted-Grid Playground Canvas
+    // =========================================================================
+    const playgroundEl = document.getElementById('playground-overlay');
+    const playgroundCanvas = document.getElementById('playground-canvas');
+    const zoomInBtn = document.getElementById('pg-zoom-in');
+    const zoomOutBtn = document.getElementById('pg-zoom-out');
+
+    let pgX = 0;
+    let pgY = 0;
+    let pgScale = 0.92;
+    let isPanning = false;
+    let hasDragged = false;
+    let startPanX = 0;
+    let startPanY = 0;
+
+    function updateCanvasTransform() {
+        if (!playgroundCanvas) return;
+        playgroundCanvas.style.transform = `translate(calc(-50% + ${pgX}px), calc(-50% + ${pgY}px)) scale(${pgScale})`;
+    }
+
+    function buildPlayground() {
+        if (!playgroundCanvas || playgroundCanvas.childElementCount > 0) return;
+        PLAYGROUND_ITEMS.forEach((item) => {
+            const el = document.createElement('a');
+            el.className = 'pg-item';
+            el.href = item.href;
+            el.target = '_blank';
+            el.rel = 'noopener noreferrer';
+            el.style.textDecoration = 'none';
+            el.innerHTML = `
+                <img src="${item.img}" alt="${item.label}" loading="lazy" />
+                <div class="pg-item-label">${item.label}</div>
+                <div class="pg-item-sub">${item.sub} ↗</div>
+            `;
+            el.addEventListener('click', (e) => {
+                if (hasDragged) e.preventDefault();
+            });
+            playgroundCanvas.appendChild(el);
+        });
+    }
+
+    function openPlayground() {
+        buildPlayground();
+        pgX = 0;
+        pgY = 0;
+        pgScale = window.innerWidth < 768 ? 0.56 : 0.92;
+        updateCanvasTransform();
+        playgroundEl?.classList.add('is-open');
+        playgroundEl?.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('is-playground-open');
+        syncAkanePlayback();
+    }
+
+    function closePlayground() {
+        playgroundEl?.classList.remove('is-open');
+        playgroundEl?.setAttribute('aria-hidden', 'true');
+        document.body.classList.remove('is-playground-open');
+        syncAkanePlayback();
+    }
+
+    document.getElementById('view-more-btn')?.addEventListener('click', openPlayground);
+
+    document.querySelectorAll('.showcase-tile[data-open-playground]').forEach((tile) => {
+        tile.addEventListener('click', openPlayground);
+    });
+
+    playgroundEl?.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0) return;
+        isPanning = true;
+        hasDragged = false;
+        startPanX = e.clientX - pgX;
+        startPanY = e.clientY - pgY;
+        playgroundEl.classList.add('is-dragging');
+    });
+
+    window.addEventListener('pointermove', (e) => {
+        if (!isPanning) return;
+        const nx = e.clientX - startPanX;
+        const ny = e.clientY - startPanY;
+        if (Math.hypot(nx - pgX, ny - pgY) > 4) hasDragged = true;
+        pgX = nx;
+        pgY = ny;
+        updateCanvasTransform();
+    }, { passive: true });
+
+    window.addEventListener('pointerup', () => {
+        if (!isPanning) return;
+        isPanning = false;
+        playgroundEl?.classList.remove('is-dragging');
+    });
+
+    playgroundEl?.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        if (e.ctrlKey || e.metaKey) {
+            pgScale = Math.min(1.6, Math.max(0.42, pgScale - e.deltaY * 0.002));
+        } else {
+            pgX -= e.deltaX;
+            pgY -= e.deltaY;
+        }
+        updateCanvasTransform();
+    }, { passive: false });
+
+    zoomInBtn?.addEventListener('click', () => {
+        pgScale = Math.min(1.6, pgScale + 0.14);
+        updateCanvasTransform();
+    });
+
+    zoomOutBtn?.addEventListener('click', () => {
+        pgScale = Math.max(0.42, pgScale - 0.14);
+        updateCanvasTransform();
+    });
+
+    window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            if (spotlightEl?.classList.contains('is-open')) closeSpotlight();
+            else if (playgroundEl?.classList.contains('is-open')) closePlayground();
+            closeMenu();
+        } else if (spotlightEl?.classList.contains('is-open')) {
+            if (e.key === 'ArrowLeft') spotlightPrevBtn?.click();
+            if (e.key === 'ArrowRight') spotlightNextBtn?.click();
+        }
+    });
+
+    // Fluent scroll fade to white & pause Akane WebGL + tree video once faded out
+    const heroStage = document.querySelector('.hero-stage');
+    const glCanvas = document.getElementById('gl');
+    let heroAlpha = 1;
+    let akaneRunning = null;
+    let scrollRaf = false;
+
+    function syncAkanePlayback() {
+        const ak = window.akane;
+        if (!ak) return;
+        const pgOpen = Boolean(playgroundEl?.classList.contains('is-open'));
+        const shouldRun = heroAlpha > 0.01 && !pgOpen && !document.hidden;
+        if (akaneRunning === shouldRun) return;
+        akaneRunning = shouldRun;
+        const vid = document.querySelector('video');
+        if (shouldRun) {
+            if (vid && vid.paused) vid.play().catch(() => {});
+            ak.run();
+        } else {
+            ak.step(0, 0);
+            if (vid && !vid.paused) vid.pause();
+        }
+    }
+
+    function updateHeroFade() {
+        scrollRaf = false;
+        const heroH = heroStage ? heroStage.offsetHeight : window.innerHeight * 0.92;
+        const fadeStart = heroH * 0.16;
+        const fadeEnd = heroH * 0.72;
+        const y = window.scrollY || window.pageYOffset || 0;
+        const t = Math.min(1, Math.max(0, (y - fadeStart) / Math.max(1, fadeEnd - fadeStart)));
+        // Smoothstep curve for silky fluent fade
+        const eased = t * t * (3 - 2 * t);
+        heroAlpha = 1 - eased;
+        if (glCanvas) {
+            glCanvas.style.opacity = heroAlpha.toFixed(3);
+        }
+        syncAkanePlayback();
+    }
+
+    window.addEventListener('scroll', () => {
+        if (!scrollRaf) {
+            scrollRaf = true;
+            requestAnimationFrame(updateHeroFade);
+        }
+    }, { passive: true });
+    window.addEventListener('resize', updateHeroFade, { passive: true });
+    document.addEventListener('visibilitychange', () => {
+        akaneRunning = null;
+        syncAkanePlayback();
+    });
+    updateHeroFade();
+
+    if (window.akane && window.akane.ready) {
+        window.akane.ready.then(() => {
+            akaneRunning = null;
+            syncAkanePlayback();
+        });
+    }
+
+    // Scroll-triggered blur-glide reveals for About Me & GitHub Activity
+    const revealTargets = document.querySelectorAll('.gh-card, .about-grid > div');
+    if (revealTargets.length && 'IntersectionObserver' in window) {
+        revealTargets.forEach((el, idx) => {
+            el.classList.add('reveal-scroll');
+            el.style.transitionDelay = `${(idx % 3) * 0.08}s`;
+        });
+        const io = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    io.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.12, rootMargin: '0px 0px -30px 0px' });
+        revealTargets.forEach((el) => io.observe(el));
+    }
+
+    // Tech Stack: unique satisfying harmonic hover chime per icon
+    const TECH_FREQS = [523.25, 587.33, 659.25, 783.99, 880.0, 987.77, 1046.5, 1174.66, 1318.51, 1567.98];
+    let techAudioCtx = null;
+
+    function getTechAudioCtx() {
+        if (!techAudioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return null;
+            techAudioCtx = new Ctx();
+        }
+        if (techAudioCtx.state === 'suspended') {
+            techAudioCtx.resume().catch(() => {});
+        }
+        return techAudioCtx;
+    }
+
+    function playTechChime(idx) {
+        const ctx = getTechAudioCtx();
+        if (!ctx || ctx.state !== 'running') return;
+        const now = ctx.currentTime;
+        const baseFreq = TECH_FREQS[idx % TECH_FREQS.length];
+
+        // Fundamental sine + soft triangle overtone for a crisp marimba/kalimba feel
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc1.type = 'sine';
+        osc1.frequency.setValueAtTime(baseFreq, now);
+
+        osc2.type = 'triangle';
+        osc2.frequency.setValueAtTime(baseFreq * 2, now);
+
+        const g2 = ctx.createGain();
+        g2.gain.setValueAtTime(0.18, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.075, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+
+        osc1.connect(gain);
+        osc2.connect(g2);
+        g2.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + 0.24);
+        osc2.stop(now + 0.24);
+    }
+
+    // Unlock Web Audio cleanly on first user gesture
+    const unlockAudio = () => getTechAudioCtx();
+    window.addEventListener('pointerdown', unlockAudio, { once: true, passive: true });
+    window.addEventListener('keydown', unlockAudio, { once: true, passive: true });
+
+    document.querySelectorAll('.tech-pill').forEach((pill, i) => {
+        const soundIdx = parseInt(pill.getAttribute('data-sound') || String(i), 10);
+        pill.addEventListener('pointerenter', () => playTechChime(soundIdx));
+        pill.addEventListener('focus', () => playTechChime(soundIdx));
+        pill.addEventListener('click', () => playTechChime(soundIdx));
+    });
+
+    // Live GitHub Activity Heatmap Sync (from iPod view)
+    async function initGithubGrid() {
+        const track = document.getElementById('gh-grid-track');
+        const metricText = document.getElementById('gh-metric-text');
+        if (!track) return;
+
+        let tooltip = document.getElementById('gh-tooltip');
+        if (!tooltip) {
+            tooltip = document.createElement('div');
+            tooltip.id = 'gh-tooltip';
+            tooltip.className = 'gh-tooltip';
+            tooltip.setAttribute('role', 'tooltip');
+            tooltip.setAttribute('aria-hidden', 'true');
+            document.body.appendChild(tooltip);
+        }
+
+        function updateTooltipPosition(e) {
+            tooltip.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0) translate(-50%, -130%)`;
+        }
+
+        if (!document.body.dataset.ghTooltipBound) {
+            document.body.dataset.ghTooltipBound = 'true';
+            document.addEventListener('mouseover', (e) => {
+                const cell = e.target && e.target.closest ? e.target.closest('.gh-cell') : null;
+                if (cell) {
+                    const label = cell.getAttribute('aria-label');
+                    if (label) {
+                        tooltip.textContent = label;
+                        tooltip.classList.add('is-visible');
+                        updateTooltipPosition(e);
+                    }
+                }
+            });
+            document.addEventListener('mousemove', (e) => {
+                if (tooltip.classList.contains('is-visible')) {
+                    updateTooltipPosition(e);
+                }
+            }, { passive: true });
+            document.addEventListener('mouseout', (e) => {
+                const cell = e.target && e.target.closest ? e.target.closest('.gh-cell') : null;
+                if (cell) tooltip.classList.remove('is-visible');
+            });
+        }
+
+        function renderGrid(daysArray) {
+            track.innerHTML = '';
+            const fragment = document.createDocumentFragment();
+            const startIdx = Math.max(0, daysArray.length - 371);
+            const activeDays = daysArray.slice(startIdx);
+
+            for (let i = 0; i < activeDays.length; i += 7) {
+                const weekDays = activeDays.slice(i, i + 7);
+                const col = document.createElement('div');
+                col.className = 'gh-col';
+
+                weekDays.forEach((day) => {
+                    const cell = document.createElement('div');
+                    const level = day.level !== undefined ? day.level : (day.count > 0 ? (day.count >= 8 ? 4 : day.count >= 4 ? 3 : day.count >= 2 ? 2 : 1) : 0);
+                    cell.className = `gh-cell lvl-${level}`;
+                    cell.setAttribute('role', 'img');
+
+                    const dateObj = new Date(day.date);
+                    const formattedDate = !isNaN(dateObj.getTime())
+                        ? dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+                        : day.date;
+                    cell.setAttribute('aria-label', `${day.count || 0} contribution${day.count === 1 ? '' : 's'} on ${formattedDate}`);
+                    col.appendChild(cell);
+                });
+
+                fragment.appendChild(col);
+            }
+            track.appendChild(fragment);
+        }
+
+        try {
+            const [contribRes, userRes] = await Promise.all([
+                fetch('https://github-contributions-api.jogruber.de/v4/TejasKathuria?y=last').catch(() => null),
+                fetch('https://api.github.com/users/TejasKathuria').catch(() => null)
+            ]);
+
+            let repos = 18;
+            if (userRes && userRes.ok) {
+                const userData = await userRes.json();
+                if (userData && userData.public_repos) repos = userData.public_repos;
+            }
+
+            if (contribRes && contribRes.ok) {
+                const data = await contribRes.json();
+                const contribList = data.contributions || [];
+                const total = (data.total && data.total.lastYear) || contribList.reduce((acc, d) => acc + (d.count || 0), 0);
+                if (metricText) {
+                    metricText.textContent = `${total} contributions in the last year · ${repos} Repositories`;
+                }
+                if (contribList.length > 0) {
+                    renderGrid(contribList);
+                    return;
+                }
+            }
+        } catch (err) {
+            console.warn('Live GitHub fetch error:', err);
+        }
+
+        if (metricText) {
+            metricText.textContent = `54 contributions in the last year · 18 Repositories`;
+        }
+        const now = new Date();
+        const fallbackList = [];
+        for (let w = 0; w < 52; w++) {
+            for (let d = 0; d < 7; d++) {
+                const dayOffset = (51 - w) * 7 + (6 - d);
+                const date = new Date(now);
+                date.setDate(date.getDate() - dayOffset);
+                fallbackList.push({ date: date.toISOString().split('T')[0], count: 0, level: 0 });
+            }
+        }
+        renderGrid(fallbackList);
+    }
+    initGithubGrid();
+
+    // Footer Cute Sticker (Double-Tap Easter Egg from old site)
+    const cuteSticker = document.querySelector('.footer-cute-sticker');
+    if (cuteSticker) {
+        let lastTap = 0;
+        let hideTimer = null;
+        const triggerReveal = (e) => {
+            if (e) e.preventDefault();
+            cuteSticker.classList.toggle('is-revealed');
+            clearTimeout(hideTimer);
+            if (cuteSticker.classList.contains('is-revealed')) {
+                hideTimer = setTimeout(() => cuteSticker.classList.remove('is-revealed'), 3800);
+            }
+        };
+        cuteSticker.addEventListener('dblclick', triggerReveal);
+        cuteSticker.addEventListener('touchend', (e) => {
+            const now = Date.now();
+            if (now - lastTap < 380 && now - lastTap > 40) triggerReveal(e);
+            lastTap = now;
+        });
+        document.addEventListener('click', (e) => {
+            if (!cuteSticker.contains(e.target)) cuteSticker.classList.remove('is-revealed');
+        });
+    }
+
+    // Live Last.fm Last Played Track (Song Name — Artist)
+    async function initLastPlayedTrack() {
+        const textEl = document.getElementById('last-played-text');
+        const labelEl = document.getElementById('last-played-label');
+        if (!textEl) return;
+
+        const setTrack = (title, artist, nowPlaying) => {
+            if (labelEl) labelEl.textContent = nowPlaying ? 'Now playing' : 'Last played';
+            textEl.textContent = `${title} — ${artist}`;
+        };
+
+        try {
+            const res = await fetch('https://lastfm-last-played.biancarosa.com.br/tejaskathuria/latest-song');
+            if (res.ok) {
+                const data = await res.json();
+                const t = data && data.track ? data.track : null;
+                if (t && t.name) {
+                    const artist = (t.artist && (t.artist['#text'] || t.artist.name)) || 'Unknown Artist';
+                    const nowPlaying = Boolean(t['@attr'] && t['@attr'].nowplaying === 'true');
+                    setTrack(t.name, artist, nowPlaying);
+                    return;
+                }
+            }
+        } catch (e) {}
+
+        try {
+            const rssRes = await fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent('https://ws.audioscrobbler.com/1.0/user/tejaskathuria/recenttracks.rss'));
+            if (rssRes.ok) {
+                const rssData = await rssRes.json();
+                const item = rssData && Array.isArray(rssData.items) ? rssData.items[0] : null;
+                if (item && item.title) {
+                    const parts = item.title.split(' – ');
+                    const artist = parts.length > 1 ? parts[0].trim() : 'Last.fm';
+                    const title = parts.length > 1 ? parts.slice(1).join(' – ').trim() : item.title.trim();
+                    setTrack(title, artist, false);
+                    return;
+                }
+            }
+        } catch (e) {}
+
+        textEl.textContent = 'Unavailable offline';
+    }
+    initLastPlayedTrack();
+
+    // Live IST Clock in Footer
+    function updateClock() {
+        const el = document.getElementById('live-clock');
+        if (!el) return;
+        const fmt = new Intl.DateTimeFormat('en-US', {
+            timeZone: 'Asia/Kolkata',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: true
+        });
+        el.textContent = `${fmt.format(new Date())} IST`;
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+})();

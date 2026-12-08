@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Certifications — Tejas Kathuria</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
+    <meta name="description" content="Verified certifications and awards of Tejas Kathuria across Computer Science, AI, and Cloud Infrastructure.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="portfolio.css?v=26">
+    <style>
+        .certs-page {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 6.5rem 1.5rem 4rem;
+        }
+
+        .certs-header {
+            margin-bottom: 2.25rem;
+        }
+
+        .certs-back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: var(--ink-muted);
+            text-decoration: none;
+            margin-bottom: 0.9rem;
+            transition: color 0.16s ease, transform 0.16s ease;
+        }
+
+        .certs-back-link:hover {
+            color: var(--ink);
+            transform: translateX(-2px);
+        }
+
+        .certs-title {
+            font-family: var(--font-serif);
+            font-size: clamp(2.4rem, 4.2vw, 3.25rem);
+            font-weight: 400;
+            line-height: 1.05;
+            color: var(--ink);
+        }
+
+        .certs-subtitle {
+            margin-top: 0.55rem;
+            font-size: 0.96rem;
+            color: var(--ink-muted);
+            max-width: 54ch;
+        }
+
+        .certs-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1.35rem;
+        }
+
+        .cert-card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 12px 30px -16px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: transform 0.24s var(--ease-out), border-color 0.2s ease, box-shadow 0.24s ease;
+        }
+
+        .cert-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(17, 17, 19, 0.2);
+            box-shadow: 0 20px 40px -16px rgba(0, 0, 0, 0.16);
+        }
+
+        .cert-card-media {
+            background: #f7f7f9;
+            aspect-ratio: 4 / 3;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .cert-card-media img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 10px;
+            transition: transform 0.28s var(--ease-out);
+        }
+
+        .cert-card:hover .cert-card-media img {
+            transform: scale(1.02);
+        }
+
+        .cert-card-body {
+            padding: 1.15rem 1.3rem 1.25rem;
+        }
+
+        .cert-card-issuer {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--ink-muted);
+        }
+
+        .cert-card-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            color: var(--ink);
+            margin-top: 0.25rem;
+        }
+
+        .cert-card-sub {
+            font-size: 0.88rem;
+            color: var(--ink-muted);
+            margin-top: 0.2rem;
+        }
+
+        .cert-lightbox {
+            position: fixed;
+            inset: 0;
+            z-index: 120;
+            background: rgba(17, 17, 19, 0.6);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.22s var(--ease-out);
+        }
+
+        .cert-lightbox.is-open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .cert-lightbox img {
+            max-width: min(920px, 92vw);
+            max-height: 86vh;
+            border-radius: 18px;
+            box-shadow: 0 32px 70px -16px rgba(0, 0, 0, 0.45);
+            background: #ffffff;
+            transform: scale(0.96);
+            transition: transform 0.24s var(--ease-out);
+        }
+
+        .cert-lightbox.is-open img {
+            transform: scale(1);
+        }
+
+        .certs-footer {
+            max-width: 1120px;
+            margin: 1rem auto 0;
+            padding: 2rem 1.5rem 2.5rem;
+            border-top: 1px solid var(--line);
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        @media (max-width: 760px) {
+            .certs-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Fixed Top Navigation (matches index.html) -->
+    <header class="top-bar">
+        <a href="index.html" class="brand-pill" aria-label="Back to Tejas Kathuria Home">
+            <img src="other_assets/tejas_profile.jpg" alt="Tejas Kathuria">
+        </a>
+
+        <div class="nav-pill-wrap">
+            <div class="nav-pill">
+                <a href="mailto:work.tejaskathuria@gmail.com" class="nav-pill-btn">Contact</a>
+                <button type="button" class="nav-pill-btn is-light" id="menu-toggle-btn" aria-expanded="false" aria-controls="nav-dropdown">
+                    Menu
+                </button>
+            </div>
+            <nav class="nav-dropdown" id="nav-dropdown" aria-label="Site navigation">
+                <a href="index.html#about" class="nav-drop-item">About me</a>
+                <a href="index.html#activity" class="nav-drop-item">GitHub Activity</a>
+                <a href="certifications.html" class="nav-drop-item">Certifications</a>
+                <a href="resume.pdf" target="_blank" rel="noopener noreferrer" class="nav-drop-item">Resume</a>
+                <a href="my-gear.html" class="nav-drop-item">My Gear</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="certs-page" id="main">
+        <header class="certs-header">
+            <a href="index.html" class="certs-back-link">← Back to home</a>
+            <h1 class="certs-title">Certifications</h1>
+            <p class="certs-subtitle">
+                Verified credentials across Computer Science, Artificial Intelligence, and Cloud Infrastructure. Click any certificate to view full-size.
+            </p>
+        </header>
+
+        <div class="certs-grid">
+            <article class="cert-card" tabindex="0" data-cert-src="awards/Harvard University.png" data-cert-alt="Harvard University CS50 Certificate">
+                <div class="cert-card-media">
+                    <img src="awards/Harvard University.png" alt="Harvard University CS50 Certificate">
+                </div>
+                <div class="cert-card-body">
+                    <span class="cert-card-issuer">Harvard Online</span>
+                    <h2 class="cert-card-title">Harvard University</h2>
+                    <p class="cert-card-sub">CS50 Introduction to Computer Science</p>
+                </div>
+            </article>
+
+            <article class="cert-card" tabindex="0" data-cert-src="awards/intel_certificate.png" data-cert-alt="Intel AI Program Certificate">
+                <div class="cert-card-media">
+                    <img src="awards/intel_certificate.png" alt="Intel AI Program Certificate">
+                </div>
+                <div class="cert-card-body">
+                    <span class="cert-card-issuer">Intel Corporation</span>
+                    <h2 class="cert-card-title">Intel AI Program</h2>
+                    <p class="cert-card-sub">Artificial Intelligence &amp; Foundations</p>
+                </div>
+            </article>
+
+            <article class="cert-card" tabindex="0" data-cert-src="awards/microsoft_certificate.png" data-cert-alt="Microsoft Azure Fundamentals Certificate">
+                <div class="cert-card-media">
+                    <img src="awards/microsoft_certificate.png" alt="Microsoft Azure Fundamentals Certificate">
+                </div>
+                <div class="cert-card-body">
+                    <span class="cert-card-issuer">Microsoft Certified</span>
+                    <h2 class="cert-card-title">Microsoft Azure Fundamentals</h2>
+                    <p class="cert-card-sub">Azure Fundamentals &amp; Cloud Infrastructure</p>
+                </div>
+            </article>
+
+            <article class="cert-card" tabindex="0" data-cert-src="awards/guvi_certificate.png" data-cert-alt="GUVI Python and AI Certificate">
+                <div class="cert-card-media">
+                    <img src="awards/guvi_certificate.png" alt="GUVI Python and AI Certificate">
+                </div>
+                <div class="cert-card-body">
+                    <span class="cert-card-issuer">GUVI &amp; IITM Research Park</span>
+                    <h2 class="cert-card-title">GUVI Python &amp; AI</h2>
+                    <p class="cert-card-sub">Python Programming &amp; AI Technologies</p>
+                </div>
+            </article>
+        </div>
+    </main>
+
+    <footer class="certs-footer" aria-label="Footer">
+        <nav class="footer-nav" aria-label="Footer navigation">
+            <a href="index.html">Home</a>
+            <a href="index.html#about">About</a>
+            <a href="my-gear.html">Gear</a>
+            <a href="resume.pdf" target="_blank" rel="noopener noreferrer">Resume</a>
+            <a href="https://github.com/TejasKathuria" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="https://www.linkedin.com/in/tejas-kathuria-0418a5210/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            <a href="https://twitter.com/tejaskathuria_" target="_blank" rel="noopener noreferrer">Twitter / X</a>
+            <a href="mailto:work.tejaskathuria@gmail.com">Email</a>
+        </nav>
+        <div class="footer-copyright">
+            <span id="live-clock">--:--:-- IST</span>
+            <span>~ crafted with passion by Tejas Kathuria · © 2026</span>
+        </div>
+    </footer>
+
+    <div class="cert-lightbox" id="cert-lightbox" aria-hidden="true" role="dialog" aria-modal="true">
+        <img id="cert-lightbox-img" src="" alt="">
+    </div>
+
+    <script src="portfolio.js?v=11"></script>
+    <script>
+        (function () {
+            const box = document.getElementById('cert-lightbox');
+            const img = document.getElementById('cert-lightbox-img');
+            if (!box || !img) return;
+            document.querySelectorAll('.cert-card').forEach((card) => {
+                const open = () => {
+                    img.src = card.getAttribute('data-cert-src');
+                    img.alt = card.getAttribute('data-cert-alt') || '';
+                    box.classList.add('is-open');
+                    box.setAttribute('aria-hidden', 'false');
+                };
+                card.addEventListener('click', open);
+                card.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        open();
+                    }
+                });
+            });
+            box.addEventListener('click', () => {
+                box.classList.remove('is-open');
+                box.setAttribute('aria-hidden', 'true');
+            });
+            window.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    box.classList.remove('is-open');
+                    box.setAttribute('aria-hidden', 'true');
+                }
+            });
+        })();
+    </script>
+</body>
+
+</html>

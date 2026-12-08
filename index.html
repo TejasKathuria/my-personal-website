@@ -1,631 +1,455 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" id="theme-color-meta" content="#ffffff">
-    <title>Tejas Kathuria</title>
-    <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tejas Kathuria — AI &amp; Software Engineer</title>
     <meta name="description"
-        content="Personal site of Tejas Kathuria — exploring AI development, Python, SwiftUI, Go, and building creative technology projects. Presented through an interactive iPod Classic.">
-    <meta name="author" content="Tejas Kathuria">
-
-    <!-- Anti-Flash Theme Script (Defaults to Light Mode) -->
-    <script>
-        (function () {
-            try {
-                var saved = localStorage.getItem('theme');
-                var theme = saved ? saved : 'light';
-                document.documentElement.setAttribute('data-theme', theme);
-                if (theme === 'dark') document.documentElement.classList.add('dark');
-                else document.documentElement.classList.remove('dark');
-                var metaTheme = document.getElementById('theme-color-meta');
-                if (metaTheme) metaTheme.setAttribute('content', theme === 'dark' ? '#0e1014' : '#ffffff');
-            } catch (e) { }
-        })();
-    </script>
-
-    <!-- OpenGraph & Twitter -->
-    <meta property="og:title" content="Tejas Kathuria · Tech Explorer &amp; Developer">
-    <meta property="og:description"
-        content="Personal site of Tejas Kathuria — exploring AI development, Python, SwiftUI, Go, and building creative technology projects.">
-    <meta property="og:type" content="website">
-    <meta name="twitter:card" content="summary">
-
+        content="Portfolio of Tejas Kathuria — AI &amp; Software Engineer building autonomous AI agents, SwiftUI apps, and clean systems.">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=19">
-    <link rel="stylesheet" href="ipod.css?v=64">
+    <link rel="stylesheet" href="portfolio.css?v=26">
 </head>
 
-<body>
-    <!-- Main Interactive Stage: Ambient Studio with Apple iPod Classic (inspired by sadok.mx) -->
-    <div class="ipod-stage-container" id="ipod-stage">
-        <div class="bg-ripple-root" id="bg-ripple-root" aria-hidden="true"></div>
+<body id="top">
+    <!-- Akane Interactive WebGL Background -->
+    <canvas id="gl" aria-hidden="true"></canvas>
+    <!-- Fixed Top Navigation -->
+    <header class="top-bar">
+        <a href="#top" class="brand-pill" id="brand-home-pill" aria-label="Tejas Kathuria Home">
+            <img src="other_assets/tejas_profile.jpg" alt="Tejas Kathuria">
+        </a>
 
-        <!-- Top Meta Header Bar (sadok.mx signature style) -->
-        <header class="ipod-meta-bar">
-            <div class="meta-identity">
-                <a href="#ipod-stage" class="meta-signature-link" aria-label="Tejas Kathuria">
-                    <svg class="meta-signature-svg" width="58" height="37" viewBox="52 34 526 338" fill="currentColor"
-                        xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tejas">
-                        <path
-                            d="M 132.500 36.970 C 127.540 38.939, 126.171 42.029, 112.986 81 C 108.428 94.475, 104.203 106.017, 103.599 106.650 C 102.831 107.453, 100.733 107.549, 96.637 106.970 C 78.355 104.387, 66.744 113.112, 66.657 129.501 C 66.615 137.306, 70.157 145.171, 76.946 152.349 C 79.726 155.288, 82 158.233, 82 158.894 C 82 160.409, 74.735 173.318, 71.180 178.119 C 54.789 200.258, 53.446 203.600, 58.798 208.952 C 61.092 211.246, 62.757 212, 65.530 212 C 68.275 212, 69.077 212.356, 68.677 213.399 C 68.382 214.168, 67.597 217.558, 66.934 220.931 C 64.162 235.019, 69.011 247.896, 79 252.974 C 90.032 258.583, 107.630 257.970, 121.835 251.481 C 127.852 248.733, 142.966 238.951, 145.020 236.476 C 146.939 234.163, 148.663 234.718, 150.925 238.379 C 155.611 245.960, 166.144 253.558, 175.932 256.415 C 188.174 259.988, 203.188 256.862, 215.578 248.160 C 221.556 243.960, 233.508 232.556, 242.468 222.500 C 245.116 219.529, 245.137 219.524, 244.654 222 C 243.526 227.789, 237.771 246.626, 236.682 248.094 C 236.032 248.971, 227.850 253.888, 218.500 259.022 C 198.284 270.121, 192.173 274.085, 181.364 283.113 C 171.998 290.936, 163.875 301.172, 161.003 308.773 C 153.852 327.700, 157.531 353.388, 168.882 363.786 C 173.322 367.853, 181.577 370.440, 187.351 369.575 C 196.061 368.269, 207.010 359.804, 214.655 348.466 C 224.092 334.471, 235.741 309.360, 245.696 281.553 C 249.230 271.683, 252.436 263.044, 252.820 262.357 C 253.205 261.669, 258.240 257.857, 264.010 253.885 C 273.863 247.102, 288.790 235.237, 299 226.071 C 304.046 221.541, 305 221.186, 305 223.840 C 305 227.437, 311.308 238.226, 316.549 243.594 C 322.701 249.896, 331.278 254.317, 341.588 256.501 C 350.764 258.445, 354.230 258.371, 363.357 256.037 C 371.869 253.860, 377.347 250.529, 383.820 243.596 C 386.196 241.051, 388.524 239.206, 388.993 239.496 C 389.462 239.786, 390.130 241.315, 390.477 242.894 C 391.461 247.377, 397.312 253.466, 402.562 255.470 C 409.913 258.278, 417.372 257.153, 428.700 251.530 C 442.078 244.889, 450.221 236.371, 466.708 211.774 C 483.660 186.482, 485.354 184.083, 486.292 184.038 C 487.629 183.974, 513.108 205.860, 516.144 209.682 C 522.263 217.380, 518.608 224.743, 504.221 233.702 C 497.301 238.011, 495.948 238.489, 490.949 238.395 C 485.386 238.291, 472.536 234.676, 471.443 232.908 C 470.549 231.461, 463.308 228, 461.175 228 C 458.621 228, 454.069 231.689, 452.932 234.679 C 451.850 237.525, 453.874 243.161, 457.298 246.837 C 466.736 256.968, 495.138 261.233, 519.410 256.164 C 532.446 253.441, 540.628 249.219, 549.004 240.890 C 558.858 231.091, 575 205.996, 575 200.475 C 575 199.198, 573.835 196.769, 572.411 195.077 C 570.258 192.518, 569.097 192, 565.515 192 C 560.242 192, 558.902 193.403, 547.500 210.866 L 539.500 223.119 538.859 216.309 C 538.135 208.618, 535.837 202.093, 532.099 197.115 C 530.701 195.254, 524.357 189.353, 518.002 184.001 C 499.552 168.468, 498.568 166.882, 500.960 156.565 C 504.245 142.403, 485.422 137.625, 480.196 151.295 C 476.887 159.951, 471.029 170.067, 458.075 189.493 C 441.807 213.890, 437.889 219.036, 430.081 226.264 C 425.090 230.885, 413.253 238, 410.556 238 C 410.194 238, 409.178 236.313, 408.298 234.250 C 404.963 226.436, 406.736 206.487, 413.070 180.549 C 416.797 165.287, 416.919 158.828, 413.545 155.455 C 408.650 150.559, 399.731 153.405, 396.415 160.920 C 394.358 165.583, 393.982 165.743, 391.508 163.009 C 382.903 153.500, 359.476 149.165, 343.355 154.098 C 334.770 156.725, 331.028 158.973, 323.622 165.957 C 317.115 172.092, 314.275 176.097, 309.032 186.523 C 306.297 191.961, 303.463 195.458, 296.472 202.023 C 281.547 216.037, 264.253 230.586, 263.461 229.794 C 263.223 229.556, 264.998 221.517, 267.406 211.930 C 272.941 189.890, 276.179 170.268, 276.359 157.677 L 276.500 147.853 273.234 144.927 C 269.505 141.584, 268.099 141.384, 263.540 143.548 C 259.678 145.381, 258.590 147.425, 246.048 176.410 C 236.034 199.557, 231.757 206.211, 217.990 220.071 C 201.167 237.007, 187.514 242.248, 176.951 235.824 L 173.569 233.767 175.720 232.134 C 176.903 231.235, 179.795 229.375, 182.145 228 C 184.496 226.625, 189.826 222.125, 193.989 218 C 205.420 206.676, 209.964 196.572, 209.988 182.428 C 210.011 168.904, 203.977 159.022, 193.218 154.962 C 185.723 152.134, 174.617 152.555, 167.643 155.931 C 161.992 158.667, 152.682 166.959, 149.367 172.210 C 148.052 174.295, 146.599 176, 146.139 176 C 145.679 176, 138.277 171.311, 129.690 165.580 C 121.103 159.848, 113.160 154.868, 112.039 154.512 C 110.917 154.156, 110 153.039, 110 152.030 C 110 149.672, 116.322 133.278, 117.803 131.797 C 118.636 130.964, 121.398 131.137, 128.460 132.467 C 140.497 134.732, 146.587 134.181, 149.717 130.543 C 152.503 127.303, 152.622 123.532, 150.069 119.345 C 148.077 116.078, 147.695 115.933, 136 113.981 C 125.096 112.161, 124.603 111.641, 126.932 104.399 C 127.445 102.805, 131.556 90.250, 136.068 76.500 C 145.266 48.469, 146.059 43.547, 142 39.644 C 139.124 36.878, 135.384 35.825, 132.500 36.970 M 278.352 100.049 C 274.204 101.308, 269.270 107.044, 268.415 111.601 C 267.467 116.653, 270.526 123.764, 274.921 126.726 C 279.403 129.746, 286.931 129.824, 291.663 126.899 C 298.480 122.686, 300.924 113.122, 296.750 106.990 C 292.349 100.523, 285.411 97.906, 278.352 100.049 M 87.246 127.154 C 86.560 127.840, 86 129.269, 86 130.332 C 86 132.922, 89.945 139.185, 91.294 138.735 C 92.750 138.250, 95.870 132.082, 96.218 129 C 96.473 126.743, 96.111 126.471, 92.496 126.204 C 90.247 126.039, 87.945 126.455, 87.246 127.154 M 347.854 172.307 C 340.490 175.418, 336.961 178.267, 331.473 185.533 C 320.176 200.491, 320.243 222.846, 331.611 231.517 C 336.681 235.384, 345.580 238.343, 352.102 238.332 C 362.445 238.313, 370.014 232.858, 375.914 221.171 C 379.520 214.027, 386 194.653, 386 191.016 C 386 189.528, 384.191 185.511, 381.980 182.091 C 378.624 176.899, 377.029 175.445, 372.324 173.291 C 364.158 169.552, 355.226 169.193, 347.854 172.307 M 174.871 174.006 C 170.381 176.378, 166.304 181.126, 163.861 186.825 C 162.379 190.281, 162 193.698, 162 203.583 C 162 212.851, 162.317 215.999, 163.250 215.998 C 164.951 215.995, 177.785 207.528, 181.535 203.933 C 183.204 202.334, 185.894 198.432, 187.513 195.262 C 191.214 188.016, 191.747 177.596, 188.595 174.108 C 186.150 171.402, 179.886 171.356, 174.871 174.006 M 102.662 173.750 C 102.411 174.162, 98.559 185.352, 94.103 198.616 C 83.238 230.951, 83.182 235.282, 93.596 237.447 C 98.429 238.452, 110.522 235.446, 117.861 231.415 C 125.226 227.369, 135.884 219.234, 138.987 215.289 C 141.706 211.832, 141.875 200.230, 139.250 197.204 C 136.695 194.258, 122.334 183.940, 112.632 178.080 C 103.767 172.725, 103.386 172.560, 102.662 173.750 M 213.062 284.583 C 185.421 301.303, 177 311.720, 177 329.195 C 177 335.417, 179.399 346.557, 181.212 348.750 C 183.394 351.391, 187.058 350.073, 192.334 344.750 C 199.772 337.246, 208.675 321.536, 217.979 299.500 C 227.248 277.544, 227.028 278.135, 226.158 277.598 C 225.737 277.337, 219.843 280.481, 213.062 284.583"
-                            fill-rule="evenodd" />
-                    </svg>
-                </a>
-            </div>
-
-            <div class="meta-controls">
-                <!-- Cycle Finish Toggle -->
-                <button type="button" class="meta-btn" id="toggle-finish-btn" aria-label="Cycle Finish: Classic Silver"
-                    data-tooltip="iPod Finish: Classic Silver">
-                    <i class="fas fa-palette"></i>
-                </button>
-
-                <!-- Sound On / Off Toggle -->
-                <button type="button" class="meta-btn" id="toggle-sound-btn" aria-label="Toggle Click Wheel &amp; Audio"
-                    data-tooltip="Click Wheel Sound: On">
-                    <i class="fas fa-volume-up"></i>
-                </button>
-
-                <!-- Expanded View Toggle -->
-                <div class="meta-expand-wrap">
-                    <button type="button" class="meta-btn" id="toggle-reader-btn" aria-label="Open Expanded Portfolio View"
-                        data-tooltip="Expand Fullscreen View">
-                        <i class="fas fa-expand"></i>
-                    </button>
-                    <button type="button" class="expand-unlock-prompt" id="expand-unlock-prompt" aria-hidden="true">
-                        <i class="fas fa-arrow-up expand-prompt-arrow" aria-hidden="true"></i>
-                        <span>To view full website, tap here</span>
-                    </button>
-                </div>
-
-                <!-- Theme Switcher -->
-                <button type="button" class="meta-btn" id="theme-toggle" aria-label="Switch Light / Dark Mode"
-                    data-tooltip="Switch Light / Dark Mode">
-                    <span class="sun-svg">
-                        <i class="fas fa-sun"></i>
-                    </span>
-                    <span class="moon-svg">
-                        <i class="fas fa-moon"></i>
-                    </span>
+        <div class="nav-pill-wrap">
+            <div class="nav-pill">
+                <a href="mailto:work.tejaskathuria@gmail.com" class="nav-pill-btn">Contact</a>
+                <button type="button" class="nav-pill-btn is-light" id="menu-toggle-btn" aria-expanded="false"
+                    aria-controls="nav-dropdown">
+                    Menu
                 </button>
             </div>
-        </header>
-
-        <!-- The Photorealistic iPod Classic Centerpiece -->
-        <main class="ipod-device-wrapper" id="ipod-dock-unit">
-            <div class="ipod-3d-rig is-locked" id="ipod-3d-rig">
-                <!-- 3D Metallic Top & Side Edges (Inside clean preserve-3d rig) -->
-                <div class="ipod-edge-top">
-                    <!-- Physical HOLD Slider Switch -->
-                    <button type="button" class="ipod-hold-switch is-locked" id="ipod-hold-switch"
-                        aria-label="Tap to unlock iPod" title="Tap to unlock iPod">
-                        <span class="hold-orange-reveal" aria-hidden="true"></span>
-                        <span class="hold-slider-thumb" aria-hidden="true"></span>
-                        <span class="hold-label" aria-hidden="true">TAP</span>
-                        <span class="hold-tap-pill" id="hold-tap-pill">Tap to Unlock</span>
-                        <span class="hold-finger-demo" aria-hidden="true"><i class="fas fa-hand-pointer"></i></span>
-                    </button>
-                    <!-- 3.5mm Headphone Jack -->
-                    <div class="ipod-headphone-jack" aria-hidden="true"></div>
-                </div>
-                <div class="ipod-edge-left" aria-hidden="true"></div>
-                <div class="ipod-edge-right" aria-hidden="true"></div>
-
-                <div class="ipod-device finish-silver is-locked" id="ipod-device" role="application"
-                    aria-label="Apple iPod Classic Portfolio">
-                    <!-- Color LCD Display Window -->
-                    <div class="ipod-screen-bezel">
-                        <div class="ipod-screen-glass" aria-hidden="true"></div>
-                        <div class="ipod-screen" id="ipod-screen">
-                            <!-- Authentic iPod OS Gradient Header Bar -->
-                            <div class="ipod-status-bar">
-                                <span class="ipod-status-title" id="ipod-header-title">Tejas's iPod</span>
-                                <div class="ipod-status-icons">
-                                    <span class="ipod-play-indicator" id="ipod-play-indicator"
-                                        aria-label="Playing">▶</span>
-                                    <span id="ipod-header-time">10:42 AM</span>
-                                    <div class="ipod-battery" aria-label="Battery Charging">
-                                        <div class="battery-body">
-                                            <div class="battery-fill">
-                                                <svg class="battery-plug-svg" viewBox="0 0 14 8"
-                                                    xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                                                    <path
-                                                        d="M0 3.2h3v1.6H0zM3 1.5h2.5c1.4 0 2.5 1.1 2.5 2.5S6.9 6.5 5.5 6.5H3v-5zm5.2.9h2.8v.9H8.2zm0 2.3h2.8v.9H8.2z" />
-                                                </svg>
-                                            </div>
-                                        </div>
-                                        <div class="battery-cap"></div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Dynamic Screen Content (Split-screen 50/50, Now Playing, Details) -->
-                            <div class="ipod-screen-body" id="ipod-screen-content">
-                                <!-- Populated dynamically by ipod.js -->
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- The Iconic Click Wheel -->
-                    <div class="ipod-wheel-container">
-                        <div class="ipod-wheel" id="ipod-wheel" aria-label="Click Wheel">
-                            <!-- Top: MENU -->
-                            <button type="button" class="wheel-btn wheel-menu" id="btn-menu"
-                                aria-label="Menu (Go Back)">MENU</button>
-                            <!-- Left: Previous -->
-                            <button type="button" class="wheel-btn wheel-prev" id="btn-prev"
-                                aria-label="Previous Track / Up">
-                                <i class="fas fa-backward-step"></i>
-                            </button>
-                            <!-- Right: Next -->
-                            <button type="button" class="wheel-btn wheel-next" id="btn-next"
-                                aria-label="Next Track / Down">
-                                <i class="fas fa-forward-step"></i>
-                            </button>
-                            <!-- Bottom: Play/Pause -->
-                            <button type="button" class="wheel-btn wheel-play" id="btn-play"
-                                aria-label="Play / Pause Audio">
-                                <i class="fas fa-play"></i><i class="fas fa-pause"
-                                    style="margin-left: 2px; font-size: 8px;"></i>
-                            </button>
-                            <!-- Center: Select Button -->
-                            <button type="button" class="center-btn" id="btn-select" aria-label="Select"></button>
-                            <!-- Unlock Finger Rotation Guide -->
-                            <div class="wheel-finger-orbit" id="wheel-finger-orbit" aria-hidden="true">
-                                <span class="wheel-finger-icon"><i class="fas fa-hand-pointer"></i></span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Apple iPod Universal Dock (appears when entering Expanded View) -->
-            <div class="ipod-universal-dock" id="ipod-universal-dock" aria-hidden="true">
-                <div class="dock-top-deck">
-                    <div class="dock-well">
-                        <div class="dock-connector">
-                            <span class="dock-pin-post left"></span>
-                            <span class="dock-pin-strip"></span>
-                            <span class="dock-pin-post right"></span>
-                        </div>
-                    </div>
-                </div>
-                <div class="dock-front-wall">
-                    <span class="dock-ir-sensor"></span>
-                </div>
-            </div>
-            <span class="dock-restore-tip" id="dock-restore-tip">Click to return to iPod</span>
-
-            <!-- Unlock Instructions Pop-up (Positioned right next to the Click Wheel) -->
-            <aside class="ipod-guide-popup" id="ipod-guide-popup" role="dialog" aria-label="iPod Controls Guide"
-                aria-hidden="true">
-                <div class="ipod-guide-header">
-                    <span class="ipod-guide-badge"><i class="fas fa-circle-info"></i> iPod Controls</span>
-                    <button type="button" class="ipod-guide-close" id="ipod-guide-close"
-                        aria-label="Close instructions">✕</button>
-                </div>
-                <ul class="ipod-guide-list">
-                    <li>
-                        <span class="guide-action">Scroll menu</span>
-                        <span class="guide-keys">Drag Wheel or <kbd>↑</kbd><kbd>↓</kbd></span>
-                    </li>
-                    <li>
-                        <span class="guide-action">Select item</span>
-                        <span class="guide-keys">Center or <kbd>Enter</kbd></span>
-                    </li>
-                    <li>
-                        <span class="guide-action">Go back</span>
-                        <span class="guide-keys">MENU or <kbd>Esc</kbd></span>
-                    </li>
-                    <li>
-                        <span class="guide-action">Lofi guitar</span>
-                        <span class="guide-keys">Play/Pause or <kbd>P</kbd></span>
-                    </li>
-                </ul>
-            </aside>
-        </main>
-    </div>
-
-    <!-- Zoom-into-Screen Enlarged View Overlay -->
-    <div class="ipod-zoom-overlay" id="ipod-zoom-overlay" aria-hidden="true" role="dialog"
-        aria-labelledby="ipod-zoom-title">
-        <div class="ipod-zoom-chrome" id="ipod-zoom-chrome">
-            <header class="ipod-zoom-topbar">
-                <div class="ipod-zoom-topbar-inner">
-                    <div class="meta-identity">
-                        <button type="button" class="meta-signature-link" id="zoom-signature-btn"
-                            aria-label="Back to Tejas's iPod"
-                            style="background:none;border:none;padding:0;cursor:pointer;color:inherit;">
-                            <svg class="meta-signature-svg" width="58" height="37" viewBox="52 34 526 338"
-                                fill="currentColor" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tejas">
-                                <path
-                                    d="M 132.500 36.970 C 127.540 38.939, 126.171 42.029, 112.986 81 C 108.428 94.475, 104.203 106.017, 103.599 106.650 C 102.831 107.453, 100.733 107.549, 96.637 106.970 C 78.355 104.387, 66.744 113.112, 66.657 129.501 C 66.615 137.306, 70.157 145.171, 76.946 152.349 C 79.726 155.288, 82 158.233, 82 158.894 C 82 160.409, 74.735 173.318, 71.180 178.119 C 54.789 200.258, 53.446 203.600, 58.798 208.952 C 61.092 211.246, 62.757 212, 65.530 212 C 68.275 212, 69.077 212.356, 68.677 213.399 C 68.382 214.168, 67.597 217.558, 66.934 220.931 C 64.162 235.019, 69.011 247.896, 79 252.974 C 90.032 258.583, 107.630 257.970, 121.835 251.481 C 127.852 248.733, 142.966 238.951, 145.020 236.476 C 146.939 234.163, 148.663 234.718, 150.925 238.379 C 155.611 245.960, 166.144 253.558, 175.932 256.415 C 188.174 259.988, 203.188 256.862, 215.578 248.160 C 221.556 243.960, 233.508 232.556, 242.468 222.500 C 245.116 219.529, 245.137 219.524, 244.654 222 C 243.526 227.789, 237.771 246.626, 236.682 248.094 C 236.032 248.971, 227.850 253.888, 218.500 259.022 C 198.284 270.121, 192.173 274.085, 181.364 283.113 C 171.998 290.936, 163.875 301.172, 161.003 308.773 C 153.852 327.700, 157.531 353.388, 168.882 363.786 C 173.322 367.853, 181.577 370.440, 187.351 369.575 C 196.061 368.269, 207.010 359.804, 214.655 348.466 C 224.092 334.471, 235.741 309.360, 245.696 281.553 C 249.230 271.683, 252.436 263.044, 252.820 262.357 C 253.205 261.669, 258.240 257.857, 264.010 253.885 C 273.863 247.102, 288.790 235.237, 299 226.071 C 304.046 221.541, 305 221.186, 305 223.840 C 305 227.437, 311.308 238.226, 316.549 243.594 C 322.701 249.896, 331.278 254.317, 341.588 256.501 C 350.764 258.445, 354.230 258.371, 363.357 256.037 C 371.869 253.860, 377.347 250.529, 383.820 243.596 C 386.196 241.051, 388.524 239.206, 388.993 239.496 C 389.462 239.786, 390.130 241.315, 390.477 242.894 C 391.461 247.377, 397.312 253.466, 402.562 255.470 C 409.913 258.278, 417.372 257.153, 428.700 251.530 C 442.078 244.889, 450.221 236.371, 466.708 211.774 C 483.660 186.482, 485.354 184.083, 486.292 184.038 C 487.629 183.974, 513.108 205.860, 516.144 209.682 C 522.263 217.380, 518.608 224.743, 504.221 233.702 C 497.301 238.011, 495.948 238.489, 490.949 238.395 C 485.386 238.291, 472.536 234.676, 471.443 232.908 C 470.549 231.461, 463.308 228, 461.175 228 C 458.621 228, 454.069 231.689, 452.932 234.679 C 451.850 237.525, 453.874 243.161, 457.298 246.837 C 466.736 256.968, 495.138 261.233, 519.410 256.164 C 532.446 253.441, 540.628 249.219, 549.004 240.890 C 558.858 231.091, 575 205.996, 575 200.475 C 575 199.198, 573.835 196.769, 572.411 195.077 C 570.258 192.518, 569.097 192, 565.515 192 C 560.242 192, 558.902 193.403, 547.500 210.866 L 539.500 223.119 538.859 216.309 C 538.135 208.618, 535.837 202.093, 532.099 197.115 C 530.701 195.254, 524.357 189.353, 518.002 184.001 C 499.552 168.468, 498.568 166.882, 500.960 156.565 C 504.245 142.403, 485.422 137.625, 480.196 151.295 C 476.887 159.951, 471.029 170.067, 458.075 189.493 C 441.807 213.890, 437.889 219.036, 430.081 226.264 C 425.090 230.885, 413.253 238, 410.556 238 C 410.194 238, 409.178 236.313, 408.298 234.250 C 404.963 226.436, 406.736 206.487, 413.070 180.549 C 416.797 165.287, 416.919 158.828, 413.545 155.455 C 408.650 150.559, 399.731 153.405, 396.415 160.920 C 394.358 165.583, 393.982 165.743, 391.508 163.009 C 382.903 153.500, 359.476 149.165, 343.355 154.098 C 334.770 156.725, 331.028 158.973, 323.622 165.957 C 317.115 172.092, 314.275 176.097, 309.032 186.523 C 306.297 191.961, 303.463 195.458, 296.472 202.023 C 281.547 216.037, 264.253 230.586, 263.461 229.794 C 263.223 229.556, 264.998 221.517, 267.406 211.930 C 272.941 189.890, 276.179 170.268, 276.359 157.677 L 276.500 147.853 273.234 144.927 C 269.505 141.584, 268.099 141.384, 263.540 143.548 C 259.678 145.381, 258.590 147.425, 246.048 176.410 C 236.034 199.557, 231.757 206.211, 217.990 220.071 C 201.167 237.007, 187.514 242.248, 176.951 235.824 L 173.569 233.767 175.720 232.134 C 176.903 231.235, 179.795 229.375, 182.145 228 C 184.496 226.625, 189.826 222.125, 193.989 218 C 205.420 206.676, 209.964 196.572, 209.988 182.428 C 210.011 168.904, 203.977 159.022, 193.218 154.962 C 185.723 152.134, 174.617 152.555, 167.643 155.931 C 161.992 158.667, 152.682 166.959, 149.367 172.210 C 148.052 174.295, 146.599 176, 146.139 176 C 145.679 176, 138.277 171.311, 129.690 165.580 C 121.103 159.848, 113.160 154.868, 112.039 154.512 C 110.917 154.156, 110 153.039, 110 152.030 C 110 149.672, 116.322 133.278, 117.803 131.797 C 118.636 130.964, 121.398 131.137, 128.460 132.467 C 140.497 134.732, 146.587 134.181, 149.717 130.543 C 152.503 127.303, 152.622 123.532, 150.069 119.345 C 148.077 116.078, 147.695 115.933, 136 113.981 C 125.096 112.161, 124.603 111.641, 126.932 104.399 C 127.445 102.805, 131.556 90.250, 136.068 76.500 C 145.266 48.469, 146.059 43.547, 142 39.644 C 139.124 36.878, 135.384 35.825, 132.500 36.970 M 278.352 100.049 C 274.204 101.308, 269.270 107.044, 268.415 111.601 C 267.467 116.653, 270.526 123.764, 274.921 126.726 C 279.403 129.746, 286.931 129.824, 291.663 126.899 C 298.480 122.686, 300.924 113.122, 296.750 106.990 C 292.349 100.523, 285.411 97.906, 278.352 100.049 M 87.246 127.154 C 86.560 127.840, 86 129.269, 86 130.332 C 86 132.922, 89.945 139.185, 91.294 138.735 C 92.750 138.250, 95.870 132.082, 96.218 129 C 96.473 126.743, 96.111 126.471, 92.496 126.204 C 90.247 126.039, 87.945 126.455, 87.246 127.154 M 347.854 172.307 C 340.490 175.418, 336.961 178.267, 331.473 185.533 C 320.176 200.491, 320.243 222.846, 331.611 231.517 C 336.681 235.384, 345.580 238.343, 352.102 238.332 C 362.445 238.313, 370.014 232.858, 375.914 221.171 C 379.520 214.027, 386 194.653, 386 191.016 C 386 189.528, 384.191 185.511, 381.980 182.091 C 378.624 176.899, 377.029 175.445, 372.324 173.291 C 364.158 169.552, 355.226 169.193, 347.854 172.307 M 174.871 174.006 C 170.381 176.378, 166.304 181.126, 163.861 186.825 C 162.379 190.281, 162 193.698, 162 203.583 C 162 212.851, 162.317 215.999, 163.250 215.998 C 164.951 215.995, 177.785 207.528, 181.535 203.933 C 183.204 202.334, 185.894 198.432, 187.513 195.262 C 191.214 188.016, 191.747 177.596, 188.595 174.108 C 186.150 171.402, 179.886 171.356, 174.871 174.006 M 102.662 173.750 C 102.411 174.162, 98.559 185.352, 94.103 198.616 C 83.238 230.951, 83.182 235.282, 93.596 237.447 C 98.429 238.452, 110.522 235.446, 117.861 231.415 C 125.226 227.369, 135.884 219.234, 138.987 215.289 C 141.706 211.832, 141.875 200.230, 139.250 197.204 C 136.695 194.258, 122.334 183.940, 112.632 178.080 C 103.767 172.725, 103.386 172.560, 102.662 173.750 M 213.062 284.583 C 185.421 301.303, 177 311.720, 177 329.195 C 177 335.417, 179.399 346.557, 181.212 348.750 C 183.394 351.391, 187.058 350.073, 192.334 344.750 C 199.772 337.246, 208.675 321.536, 217.979 299.500 C 227.248 277.544, 227.028 278.135, 226.158 277.598 C 225.737 277.337, 219.843 280.481, 213.062 284.583"
-                                    fill-rule="evenodd" />
-                            </svg>
-                        </button>
-                    </div>
-                    <span class="ipod-zoom-title" id="ipod-zoom-title"
-                        style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;">About
-                        Tejas</span>
-                    <div class="meta-controls">
-                        <button type="button" class="meta-btn" id="zoom-theme-toggle" aria-label="Switch Light / Dark Mode"
-                            data-tooltip="Switch Light / Dark Mode">
-                            <span class="sun-svg"><i class="fas fa-sun"></i></span>
-                            <span class="moon-svg"><i class="fas fa-moon"></i></span>
-                        </button>
-                        <span class="ipod-zoom-esc-hint"><kbd>Esc</kbd> to exit</span>
-                    </div>
-                </div>
-            </header>
-            <div class="ipod-zoom-body" id="ipod-zoom-body">
-                <!-- Populated dynamically by ipod.js -->
-            </div>
+            <nav class="nav-dropdown" id="nav-dropdown" aria-label="Site navigation">
+                <a href="#about" class="nav-drop-item" data-nav-action="about">About me</a>
+                <a href="projects.html" class="nav-drop-item">Projects</a>
+                <a href="#activity" class="nav-drop-item" data-nav-action="projects">GitHub Activity</a>
+                <a href="certifications.html" class="nav-drop-item">Certifications</a>
+                <a href="resume.pdf" target="_blank" rel="noopener noreferrer" class="nav-drop-item">Resume</a>
+                <a href="my-gear.html" class="nav-drop-item">My Gear</a>
+            </nav>
         </div>
-    </div>
+    </header>
 
-    <!-- Full Editorial Portfolio Reader Section (Preserving All Original Content) -->
-    <div class="portfolio-reader-view" id="portfolio-reader-view">
-        <div class="reader-header-bar">
-            <div>
-                <h2 class="reader-title">Tejas Kathuria — Full Portfolio</h2>
-                <p style="margin: 4px 0 0; color: var(--ink-muted); font-size: 0.88rem;">
-                    Editorial view of all projects, skills, gear, certifications, and GitHub activity.
-                </p>
+    <!-- Hero Orbit Stage with 4 Interactive Folders -->
+    <section class="hero-stage" aria-label="Hero">
+        <div class="hero-orbit">
+            <div class="hero-center">
+                <div class="hero-greeting">
+                    <span>I'm</span>
+                    <svg class="hero-signature-svg" viewBox="52 34 526 338" fill="currentColor" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tejas">
+                        <path d="M 132.500 36.970 C 127.540 38.939, 126.171 42.029, 112.986 81 C 108.428 94.475, 104.203 106.017, 103.599 106.650 C 102.831 107.453, 100.733 107.549, 96.637 106.970 C 78.355 104.387, 66.744 113.112, 66.657 129.501 C 66.615 137.306, 70.157 145.171, 76.946 152.349 C 79.726 155.288, 82 158.233, 82 158.894 C 82 160.409, 74.735 173.318, 71.180 178.119 C 54.789 200.258, 53.446 203.600, 58.798 208.952 C 61.092 211.246, 62.757 212, 65.530 212 C 68.275 212, 69.077 212.356, 68.677 213.399 C 68.382 214.168, 67.597 217.558, 66.934 220.931 C 64.162 235.019, 69.011 247.896, 79 252.974 C 90.032 258.583, 107.630 257.970, 121.835 251.481 C 127.852 248.733, 142.966 238.951, 145.020 236.476 C 146.939 234.163, 148.663 234.718, 150.925 238.379 C 155.611 245.960, 166.144 253.558, 175.932 256.415 C 188.174 259.988, 203.188 256.862, 215.578 248.160 C 221.556 243.960, 233.508 232.556, 242.468 222.500 C 245.116 219.529, 245.137 219.524, 244.654 222 C 243.526 227.789, 237.771 246.626, 236.682 248.094 C 236.032 248.971, 227.850 253.888, 218.500 259.022 C 198.284 270.121, 192.173 274.085, 181.364 283.113 C 171.998 290.936, 163.875 301.172, 161.003 308.773 C 153.852 327.700, 157.531 353.388, 168.882 363.786 C 173.322 367.853, 181.577 370.440, 187.351 369.575 C 196.061 368.269, 207.010 359.804, 214.655 348.466 C 224.092 334.471, 235.741 309.360, 245.696 281.553 C 249.230 271.683, 252.436 263.044, 252.820 262.357 C 253.205 261.669, 258.240 257.857, 264.010 253.885 C 273.863 247.102, 288.790 235.237, 299 226.071 C 304.046 221.541, 305 221.186, 305 223.840 C 305 227.437, 311.308 238.226, 316.549 243.594 C 322.701 249.896, 331.278 254.317, 341.588 256.501 C 350.764 258.445, 354.230 258.371, 363.357 256.037 C 371.869 253.860, 377.347 250.529, 383.820 243.596 C 386.196 241.051, 388.524 239.206, 388.993 239.496 C 389.462 239.786, 390.130 241.315, 390.477 242.894 C 391.461 247.377, 397.312 253.466, 402.562 255.470 C 409.913 258.278, 417.372 257.153, 428.700 251.530 C 442.078 244.889, 450.221 236.371, 466.708 211.774 C 483.660 186.482, 485.354 184.083, 486.292 184.038 C 487.629 183.974, 513.108 205.860, 516.144 209.682 C 522.263 217.380, 518.608 224.743, 504.221 233.702 C 497.301 238.011, 495.948 238.489, 490.949 238.395 C 485.386 238.291, 472.536 234.676, 471.443 232.908 C 470.549 231.461, 463.308 228, 461.175 228 C 458.621 228, 454.069 231.689, 452.932 234.679 C 451.850 237.525, 453.874 243.161, 457.298 246.837 C 466.736 256.968, 495.138 261.233, 519.410 256.164 C 532.446 253.441, 540.628 249.219, 549.004 240.890 C 558.858 231.091, 575 205.996, 575 200.475 C 575 199.198, 573.835 196.769, 572.411 195.077 C 570.258 192.518, 569.097 192, 565.515 192 C 560.242 192, 558.902 193.403, 547.500 210.866 L 539.500 223.119 538.859 216.309 C 538.135 208.618, 535.837 202.093, 532.099 197.115 C 530.701 195.254, 524.357 189.353, 518.002 184.001 C 499.552 168.468, 498.568 166.882, 500.960 156.565 C 504.245 142.403, 485.422 137.625, 480.196 151.295 C 476.887 159.951, 471.029 170.067, 458.075 189.493 C 441.807 213.890, 437.889 219.036, 430.081 226.264 C 425.090 230.885, 413.253 238, 410.556 238 C 410.194 238, 409.178 236.313, 408.298 234.250 C 404.963 226.436, 406.736 206.487, 413.070 180.549 C 416.797 165.287, 416.919 158.828, 413.545 155.455 C 408.650 150.559, 399.731 153.405, 396.415 160.920 C 394.358 165.583, 393.982 165.743, 391.508 163.009 C 382.903 153.500, 359.476 149.165, 343.355 154.098 C 334.770 156.725, 331.028 158.973, 323.622 165.957 C 317.115 172.092, 314.275 176.097, 309.032 186.523 C 306.297 191.961, 303.463 195.458, 296.472 202.023 C 281.547 216.037, 264.253 230.586, 263.461 229.794 C 263.223 229.556, 264.998 221.517, 267.406 211.930 C 272.941 189.890, 276.179 170.268, 276.359 157.677 L 276.500 147.853 273.234 144.927 C 269.505 141.584, 268.099 141.384, 263.540 143.548 C 259.678 145.381, 258.590 147.425, 246.048 176.410 C 236.034 199.557, 231.757 206.211, 217.990 220.071 C 201.167 237.007, 187.514 242.248, 176.951 235.824 L 173.569 233.767 175.720 232.134 C 176.903 231.235, 179.795 229.375, 182.145 228 C 184.496 226.625, 189.826 222.125, 193.989 218 C 205.420 206.676, 209.964 196.572, 209.988 182.428 C 210.011 168.904, 203.977 159.022, 193.218 154.962 C 185.723 152.134, 174.617 152.555, 167.643 155.931 C 161.992 158.667, 152.682 166.959, 149.367 172.210 C 148.052 174.295, 146.599 176, 146.139 176 C 145.679 176, 138.277 171.311, 129.690 165.580 C 121.103 159.848, 113.160 154.868, 112.039 154.512 C 110.917 154.156, 110 153.039, 110 152.030 C 110 149.672, 116.322 133.278, 117.803 131.797 C 118.636 130.964, 121.398 131.137, 128.460 132.467 C 140.497 134.732, 146.587 134.181, 149.717 130.543 C 152.503 127.303, 152.622 123.532, 150.069 119.345 C 148.077 116.078, 147.695 115.933, 136 113.981 C 125.096 112.161, 124.603 111.641, 126.932 104.399 C 127.445 102.805, 131.556 90.250, 136.068 76.500 C 145.266 48.469, 146.059 43.547, 142 39.644 C 139.124 36.878, 135.384 35.825, 132.500 36.970 M 278.352 100.049 C 274.204 101.308, 269.270 107.044, 268.415 111.601 C 267.467 116.653, 270.526 123.764, 274.921 126.726 C 279.403 129.746, 286.931 129.824, 291.663 126.899 C 298.480 122.686, 300.924 113.122, 296.750 106.990 C 292.349 100.523, 285.411 97.906, 278.352 100.049 M 87.246 127.154 C 86.560 127.840, 86 129.269, 86 130.332 C 86 132.922, 89.945 139.185, 91.294 138.735 C 92.750 138.250, 95.870 132.082, 96.218 129 C 96.473 126.743, 96.111 126.471, 92.496 126.204 C 90.247 126.039, 87.945 126.455, 87.246 127.154 M 347.854 172.307 C 340.490 175.418, 336.961 178.267, 331.473 185.533 C 320.176 200.491, 320.243 222.846, 331.611 231.517 C 336.681 235.384, 345.580 238.343, 352.102 238.332 C 362.445 238.313, 370.014 232.858, 375.914 221.171 C 379.520 214.027, 386 194.653, 386 191.016 C 386 189.528, 384.191 185.511, 381.980 182.091 C 378.624 176.899, 377.029 175.445, 372.324 173.291 C 364.158 169.552, 355.226 169.193, 347.854 172.307 M 174.871 174.006 C 170.381 176.378, 166.304 181.126, 163.861 186.825 C 162.379 190.281, 162 193.698, 162 203.583 C 162 212.851, 162.317 215.999, 163.250 215.998 C 164.951 215.995, 177.785 207.528, 181.535 203.933 C 183.204 202.334, 185.894 198.432, 187.513 195.262 C 191.214 188.016, 191.747 177.596, 188.595 174.108 C 186.150 171.402, 179.886 171.356, 174.871 174.006 M 102.662 173.750 C 102.411 174.162, 98.559 185.352, 94.103 198.616 C 83.238 230.951, 83.182 235.282, 93.596 237.447 C 98.429 238.452, 110.522 235.446, 117.861 231.415 C 125.226 227.369, 135.884 219.234, 138.987 215.289 C 141.706 211.832, 141.875 200.230, 139.250 197.204 C 136.695 194.258, 122.334 183.940, 112.632 178.080 C 103.767 172.725, 103.386 172.560, 102.662 173.750 M 213.062 284.583 C 185.421 301.303, 177 311.720, 177 329.195 C 177 335.417, 179.399 346.557, 181.212 348.750 C 183.394 351.391, 187.058 350.073, 192.334 344.750 C 199.772 337.246, 208.675 321.536, 217.979 299.500 C 227.248 277.544, 227.028 278.135, 226.158 277.598 C 225.737 277.337, 219.843 280.481, 213.062 284.583" fill-rule="evenodd" />
+                    </svg>
+                    <img src="other_assets/tejas_profile.jpg" alt="Tejas Kathuria" class="hero-inline-avatar">
+                </div>
+                <h1 class="hero-statement">
+                    <span class="hero-em"><span class="hw" style="--i:0">AI</span> <span class="hw"
+                            style="--i:1">&amp;</span> <span class="hw" style="--i:2">software</span> <span class="hw"
+                            style="--i:3">engineer</span></span>
+                    <span class="hw" style="--i:4">building</span>
+                    <span class="hw" style="--i:5">autonomous</span>
+                    <span class="hw" style="--i:6">agents,</span>
+                    <span class="hw" style="--i:7">Apple</span>
+                    <span class="hw" style="--i:8">apps,</span>
+                    <span class="hw" style="--i:9">and</span>
+                    <span class="hw" style="--i:10">clean</span>
+                    <span class="hw" style="--i:11">systems.</span>
+                </h1>
             </div>
-            <button type="button" class="reader-close-btn" id="close-reader-btn">
-                <span>Close Reader View ✕</span>
+
+            <!-- Yellow Folder: About -->
+            <button type="button" class="folder-card folder-card--about" data-folder="about"
+                aria-label="Open About folder">
+                <span class="folder-back"></span>
+                <span class="folder-peeks">
+                    <span class="folder-peek folder-peek--1 folder-peek--portrait"><img src="watercolor portrait.png"
+                            alt="Tejas cartoon portrait"></span>
+                    <span class="folder-peek folder-peek--2 folder-peek--contain"><img src="Stickers/macbooksticker.png"
+                            alt="Laptop"></span>
+                    <span class="folder-peek folder-peek--3 folder-peek--pdf" aria-label="Resume PDF">
+                        <svg viewBox="0 0 48 58" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <path d="M7 3h23l13 13v36a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Z" fill="#ffffff"
+                                stroke="#d4d4d8" stroke-width="2" />
+                            <path d="M30 3l13 13H32a2 2 0 0 1-2-2V3Z" fill="#e4e4e7" />
+                            <rect x="8" y="13" width="32" height="14" rx="3.5" fill="#ef4444" />
+                            <text x="24" y="23" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif"
+                                font-size="9.5" font-weight="800" letter-spacing="0.6">PDF</text>
+                            <path d="M11 35h26M11 41h20M11 47h14" stroke="#a1a1aa" stroke-width="2"
+                                stroke-linecap="round" />
+                        </svg>
+                    </span>
+                </span>
+                <span class="folder-front">
+                    <span class="folder-label">About</span>
+                </span>
+            </button>
+
+            <!-- Mint Green Folder: Projects -->
+            <button type="button" class="folder-card folder-card--projects" data-folder="projects"
+                aria-label="Open Projects folder">
+                <span class="folder-back"></span>
+                <span class="folder-peeks">
+                    <span class="folder-peek folder-peek--1 folder-peek--contain"><img
+                            src="other_assets/logo_popcorn.png" alt="Popcorn"></span>
+                    <span class="folder-peek folder-peek--2"><img src="other_assets/logo_magpulse.png"
+                            alt="MagPulse"></span>
+                    <span class="folder-peek folder-peek--3"><img src="other_assets/logo_lightboard.png"
+                            alt="LightBoard"></span>
+                </span>
+                <span class="folder-front">
+                    <span class="folder-label">Projects</span>
+                </span>
+            </button>
+
+            <!-- Sky Blue Folder: Certifications -->
+            <button type="button" class="folder-card folder-card--playground" data-folder="playground"
+                aria-label="Open Certifications folder">
+                <span class="folder-back"></span>
+                <span class="folder-peeks">
+                    <span class="folder-peek folder-peek--1"><img src="awards/Harvard University.png" alt=""></span>
+                    <span class="folder-peek folder-peek--2"><img src="awards/intel_certificate.png" alt=""></span>
+                    <span class="folder-peek folder-peek--3"><img src="awards/microsoft_certificate.png" alt=""></span>
+                </span>
+                <span class="folder-front">
+                    <span class="folder-label">Certifications</span>
+                </span>
+            </button>
+
+            <!-- Matte Black Folder: Contact me -->
+            <button type="button" class="folder-card folder-card--contact" data-folder="contact"
+                aria-label="Open Contact me folder">
+                <span class="folder-back"></span>
+                <span class="folder-contact-ribbing" aria-hidden="true"></span>
+                <span class="folder-front">
+                    <span class="folder-label">Contact me</span>
+                </span>
             </button>
         </div>
+    </section>
 
-        <main class="content-container" id="main-content">
-            <!-- Conversational About Message -->
-            <div class="about-section reveal-item" id="about">
-                <p class="chat__sender">Tejas Kathuria</p>
-                <div class="chat">
-                    <div class="chat__card">
-                        <p>Hi! My name is Tejas.</p>
-                        <p>I’m a tech enthusiast exploring AI development, building with Python, SwiftUI, &amp; Go.</p>
-                        <p>I launched my first YouTube channel when I was just seven years old, sharing tech experiments
-                            and tutorials.</p>
-                        <p>Outside of coding, I have a deep passion for cars &amp; bikes, and you’ll often find me
-                            playing my guitar.</p>
-                        <p>These days, I’m building autonomous AI agents, exploring cloud architectures, and shipping
-                            software projects.</p>
-                    </div>
-                </div>
-            </div>
+    <!-- Lower Content Backdrop (keeps Akane grass/scene visible in hero, crisp readability below) -->
+    <div class="content-flow">
+        <!-- Clean About Me Section (No Avatar Customizer) -->
+        <section class="about-section" id="about" aria-label="About me">
+            <div class="about-grid">
+                <div>
+                    <h2 class="about-heading">About me</h2>
+                    <p class="about-bio">
+                        Hi! I’m Tejas, a tech enthusiast exploring AI development, building with Python, SwiftUI &amp;
+                        Go.
+                    </p>
+                    <p class="about-bio" style="margin-top: 0.75rem;">
+                        Outside of coding, I love cars, bikes, and playing guitar while building autonomous AI agents
+                        and cloud architectures.
+                    </p>
 
-            <!-- Skills & Stack -->
-            <section class="section-block reveal-item" id="skills">
-                <h2 class="section-heading">Skills</h2>
-                <ol class="resume__list">
-                    <!-- 1. Languages -->
-                    <li class="resume__row">
-                        <div class="resume__plate" aria-hidden="true">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <polyline points="16 18 22 12 16 6"></polyline>
-                                <polyline points="8 6 2 12 8 18"></polyline>
+                    <p class="about-subhead">Tech Stack</p>
+                    <div class="tech-stack-grid" id="tech-stack-grid" aria-label="Tech Stack">
+                        <div class="tech-pill" data-sound="0" tabindex="0">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M12 3c-2.8 0-3 1.2-3 2.5V8h6v1H7.5C5.5 9 4 10.5 4 13s1.2 4 3 4h1.5v-2.2c0-1.6 1.3-2.8 3-2.8h5c1.4 0 2.5-1.1 2.5-2.5V5.5C19 4 17.6 3 12 3Z"/>
+                                <path d="M12 21c2.8 0 3-1.2 3-2.5V16H9v-1h7.5c2 0 3.5-1.5 3.5-4s-1.2-4-3-4h-1.5v2.2c0 1.6-1.3 2.8-3 2.8h-5C6.1 12 5 13.1 5 14.5v4C5 20 6.4 21 12 21Z"/>
+                                <circle cx="10.5" cy="5.7" r="0.6" fill="currentColor" stroke="none"/>
+                                <circle cx="13.5" cy="18.3" r="0.6" fill="currentColor" stroke="none"/>
                             </svg>
+                            <span>Python</span>
                         </div>
-                        <div class="resume__text">
-                            <div class="resume__head">
-                                <div class="resume__role">Languages</div>
-                            </div>
-                            <div class="resume__org">Python · SwiftUI · Go · JavaScript · HTML · CSS</div>
-                        </div>
-                    </li>
 
-                    <!-- 2. Artificial Intelligence -->
-                    <li class="resume__row">
-                        <div class="resume__plate" aria-hidden="true">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M12 8V4H8"></path>
-                                <rect width="16" height="12" x="4" y="8" rx="2"></rect>
-                                <path d="M2 14h2"></path>
-                                <path d="M20 14h2"></path>
-                                <path d="M15 13v2"></path>
-                                <path d="M9 13v2"></path>
+                        <div class="tech-pill" data-sound="1" tabindex="0">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M20 17.5c-2.5 2-6.5 2.5-10.5.5C6 16.3 4 13.3 4 13.3c3 1.5 6 1.2 8.2.2-2.8-2.2-5.7-5.8-6.7-8 2.8 2.1 5.6 3.9 8.2 5-1-2.2-2.5-4.7-3.7-6 4 2.2 6.8 5.4 7.7 8.8.8 2.1 1.6 3.3 2.3 4.2Z"/>
                             </svg>
+                            <span>SwiftUI</span>
                         </div>
-                        <div class="resume__text">
-                            <div class="resume__head">
-                                <div class="resume__role">Artificial Intelligence</div>
-                            </div>
-                            <div class="resume__org">OpenAI SDK · GenAI SDK · Prompt Engineering · Autonomous Agents
-                            </div>
-                        </div>
-                    </li>
 
-                    <!-- 3. DevOps & Cloud -->
-                    <li class="resume__row">
-                        <div class="resume__plate" aria-hidden="true">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path>
+                        <div class="tech-pill" data-sound="2" tabindex="0">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M3 10h4M2 13h3M4 16h3"/>
+                                <circle cx="11.5" cy="12" r="4"/>
+                                <path d="M13 12h2.5v1.5"/>
+                                <circle cx="19" cy="12" r="3"/>
                             </svg>
+                            <span>Go</span>
                         </div>
-                        <div class="resume__text">
-                            <div class="resume__head">
-                                <div class="resume__role">DevOps &amp; Cloud</div>
-                            </div>
-                            <div class="resume__org">Microsoft Azure · Vercel · Docker · Git / GitHub</div>
-                        </div>
-                    </li>
 
-                    <!-- 4. Video & Tech Tutorials -->
-                    <li class="resume__row">
-                        <div class="resume__plate" aria-hidden="true">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="m22 8-6 4 6 4V8Z"></path>
-                                <rect width="14" height="12" x="2" y="6" rx="2"></rect>
+                        <div class="tech-pill" data-sound="3" tabindex="0">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="1.8"/>
+                                <ellipse cx="12" cy="12" rx="9" ry="3.8"/>
+                                <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(60 12 12)"/>
+                                <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(120 12 12)"/>
                             </svg>
+                            <span>React</span>
                         </div>
-                        <div class="resume__text">
-                            <div class="resume__head">
-                                <div class="resume__role">Video Creator &amp; Tech Tutorials</div>
-                            </div>
-                            <div class="resume__org">YouTube (@TejasKathuria) · Technology reviews, experiments, &amp;
-                                guides</div>
-                        </div>
-                    </li>
 
-                    <!-- 5. Music & Guitars -->
-                    <li class="resume__row">
-                        <div class="resume__plate" aria-hidden="true">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M9 18V5l12-2v13"></path>
-                                <circle cx="6" cy="18" r="3"></circle>
-                                <circle cx="18" cy="16" r="3"></circle>
+                        <div class="tech-pill" data-sound="4" tabindex="0">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M12 2.8 20 7.4v9.2L12 21.2 4 16.6V7.4L12 2.8Z"/>
+                                <path d="M9.5 14.5v-5l5 5v-5"/>
                             </svg>
+                            <span>Node.js</span>
                         </div>
-                        <div class="resume__text">
-                            <div class="resume__head">
-                                <div class="resume__role">Music &amp; Guitars</div>
-                            </div>
-                            <div class="resume__org">Acoustic fingerstyle &amp; electric guitar exploration</div>
+
+                        <div class="tech-pill" data-sound="5" tabindex="0">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="3.5" y="3.5" width="17" height="17" rx="3"/>
+                                <path d="M7.5 11.5h4M9.5 11.5v5.5"/>
+                                <path d="M16.5 12c-.5-.5-1.2-.7-1.9-.5-.8.2-1.2.8-1.1 1.5.1.8.8 1.1 1.7 1.3.9.2 1.5.6 1.5 1.4 0 .9-.8 1.4-1.8 1.4-.8 0-1.4-.3-1.9-.8"/>
+                            </svg>
+                            <span>TypeScript</span>
                         </div>
-                    </li>
-                </ol>
-            </section>
 
-            <!-- Certifications Stack Format (Interactive Deck) -->
-            <section class="section-block reveal-item" id="certifications">
-                <div
-                    style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.35rem;">
-                    <h2 class="section-heading" style="margin-bottom: 0;">Certifications</h2>
-                    <span class="cert-stack-hint" id="cert-counter">1 of 4 · Click to cycle ↻</span>
-                </div>
+                        <div class="tech-pill" data-sound="6" tabindex="0">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="7" cy="6" r="2.2"/>
+                                <circle cx="7" cy="18" r="2.2"/>
+                                <circle cx="17" cy="9" r="2.2"/>
+                                <path d="M7 8.2v7.6"/>
+                                <path d="M17 11.2c0 3-3 4.2-10 4.2"/>
+                            </svg>
+                            <span>Git</span>
+                        </div>
 
-                <div class="cert-deck-container" id="cert-deck" role="region" aria-label="Certificates stack deck">
-                    <!-- 1. Harvard University -->
-                    <div class="cert-stack-card" data-index="0" data-card="0" tabindex="0">
-                        <img src="awards/Harvard University.png" alt="Harvard University Certificate" loading="lazy">
-                    </div>
-                    <!-- 2. Intel AI Program -->
-                    <div class="cert-stack-card" data-index="1" data-card="1" tabindex="0">
-                        <img src="awards/intel_certificate.png" alt="Intel AI Program Certificate" loading="lazy">
-                    </div>
-                    <!-- 3. Microsoft Azure Fundamentals -->
-                    <div class="cert-stack-card" data-index="2" data-card="2" tabindex="0">
-                        <img src="awards/microsoft_certificate.png" alt="Microsoft Azure Certificate" loading="lazy">
-                    </div>
-                    <!-- 4. GUVI Python & AI -->
-                    <div class="cert-stack-card" data-index="3" data-card="3" tabindex="0">
-                        <img src="awards/guvi_certificate.png" alt="GUVI Python & AI Certificate" loading="lazy">
-                    </div>
-                </div>
+                        <div class="tech-pill" data-sound="7" tabindex="0">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M12 4.5 20.5 19.5h-17L12 4.5Z"/>
+                            </svg>
+                            <span>Vercel</span>
+                        </div>
 
-                <!-- Dots Indicator -->
-                <div class="cert-stack-controls" id="cert-dots" aria-hidden="true">
-                    <span class="cert-dot is-active"></span>
-                    <span class="cert-dot"></span>
-                    <span class="cert-dot"></span>
-                    <span class="cert-dot"></span>
-                </div>
-            </section>
+                        <div class="tech-pill" data-sound="8" tabindex="0">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M3 13.5h15.2c1.4 0 2.6-.7 3.3-1.9-.6-.6-1.5-.8-2.3-.6-.2-1-.9-1.8-1.9-2.2-.5.8-.6 1.7-.2 2.5"/>
+                                <path d="M3 13.5c0 3.6 3 6 7.5 6 4.4 0 7.6-2.4 8.5-6"/>
+                                <path d="M6 10.5h2v2.5H6zM9.2 10.5h2v2.5h-2zM12.4 10.5h2v2.5h-2zM9.2 7.5h2v2.5h-2z"/>
+                            </svg>
+                            <span>Docker</span>
+                        </div>
 
-            <!-- GitHub Activity Heatmap (Live Synced with GitHub) -->
-            <section class="section-block reveal-item" id="activity">
-                <h2 class="section-heading">Activity</h2>
-                <div class="gh-card">
-                    <div class="gh-header">
-                        <span class="gh-metric" id="gh-metric-text">Loading contributions...</span>
-                        <a href="https://github.com/TejasKathuria" target="_blank" rel="noopener noreferrer"
-                            class="gh-link">
-                            @TejasKathuria on GitHub ↗
+                        <div class="tech-pill" data-sound="9" tabindex="0">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M17.5 19H8a5 5 0 0 1-.8-9.9A6 6 0 0 1 18.8 11a4 4 0 0 1-1.3 8Z"/>
+                            </svg>
+                            <span>Azure</span>
+                        </div>
+                    </div>
+
+                    <p class="about-subhead">Connect with me</p>
+                    <div class="connect-grid" aria-label="Connect with me">
+                        <a href="mailto:work.tejaskathuria@gmail.com" class="connect-pill">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="3" y="5" width="18" height="14" rx="2.5"/>
+                                <path d="m3 7 9 6 9-6"/>
+                            </svg>
+                            <span>Email</span>
+                        </a>
+
+                        <a href="https://github.com/TejasKathuria" target="_blank" rel="noopener noreferrer" class="connect-pill">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/>
+                                <path d="M9 18c-4.51 2-5-2-7-2"/>
+                            </svg>
+                            <span>GitHub</span>
+                        </a>
+
+                        <a href="https://www.linkedin.com/in/tejas-kathuria-0418a5210/" target="_blank" rel="noopener noreferrer" class="connect-pill">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="3" y="3" width="18" height="18" rx="3.5"/>
+                                <path d="M8 11v5"/>
+                                <path d="M8 8v.01"/>
+                                <path d="M12 16v-5"/>
+                                <path d="M16 16v-3a2 2 0 0 0-4 0"/>
+                            </svg>
+                            <span>LinkedIn</span>
+                        </a>
+
+                        <a href="https://twitter.com/tejaskathuria_" target="_blank" rel="noopener noreferrer" class="connect-pill">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M4 4l11.7 16h4.3L8.3 4H4Z"/>
+                                <path d="m4 20 6.8-6.8M13.2 10.8 20 4"/>
+                            </svg>
+                            <span>X / Twitter</span>
+                        </a>
+
+                        <a href="https://www.instagram.com/tejaskathuria_/" target="_blank" rel="noopener noreferrer" class="connect-pill">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="3" y="3" width="18" height="18" rx="5"/>
+                                <circle cx="12" cy="12" r="4"/>
+                                <circle cx="17.5" cy="6.5" r="0.6" fill="currentColor" stroke="none"/>
+                            </svg>
+                            <span>Instagram</span>
+                        </a>
+
+                        <a href="https://youtube.com/@tejaskathuria?si=Qx_hOdwHN3QdiLei" target="_blank" rel="noopener noreferrer" class="connect-pill">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="2.5" y="5" width="19" height="14" rx="4"/>
+                                <path d="m10 9 5 3-5 3V9Z"/>
+                            </svg>
+                            <span>YouTube</span>
                         </a>
                     </div>
-                    <div class="gh-grid-scroll">
-                        <div class="gh-grid-track" id="gh-grid-track">
-                            <!-- Populated dynamically by script.js -->
+                </div>
+
+                <div class="about-cartoon-wrap">
+                    <img src="watercolor portrait.png" alt="Tejas Kathuria" class="about-cartoon-img">
+                    <div class="about-portrait-actions">
+                        <a href="my-gear.html" class="connect-pill">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="3" y="4" width="18" height="12" rx="2"/>
+                                <path d="M2 20h20"/>
+                            </svg>
+                            <span>My Gear</span>
+                        </a>
+
+                        <a href="resume.pdf" target="_blank" rel="noopener noreferrer" class="connect-pill">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/>
+                                <path d="M14 2v6h6"/>
+                                <path d="M8 13h8M8 17h5"/>
+                            </svg>
+                            <span>Resume</span>
+                        </a>
+                    </div>
+                    <div class="about-last-played" id="about-last-played" aria-label="Last played track">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M9 18V5l12-2v13"/>
+                            <circle cx="6" cy="18" r="3"/>
+                            <circle cx="18" cy="16" r="3"/>
+                        </svg>
+                        <span class="about-last-played-meta">
+                            <span class="about-last-played-label" id="last-played-label">Last played</span>
+                            <span class="about-last-played-track" id="last-played-text">Loading track...</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- GitHub Activity Section (from iPod view) -->
+        <section class="projects-section" id="activity" aria-label="GitHub Activity">
+            <p class="section-kicker">Open Source</p>
+            <h2 class="section-title">Activity</h2>
+            <div class="gh-card">
+                <div class="gh-header">
+                    <span class="gh-metric" id="gh-metric-text">Loading contributions...</span>
+                    <a href="https://github.com/TejasKathuria" target="_blank" rel="noopener noreferrer" class="gh-link">
+                        @TejasKathuria on GitHub ↗
+                    </a>
+                </div>
+                <div class="gh-grid-scroll">
+                    <div class="gh-grid-track" id="gh-grid-track">
+                        <!-- Populated dynamically by portfolio.js -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Axolotl Pond Footer with Overlaid Footer Content -->
+        <footer class="pond-footer" aria-label="Footer">
+            <div class="pond-stage" id="pond-stage">
+                <canvas id="pond-canvas" role="button" tabindex="0"
+                    aria-label="Axolotls in a sunlit pond. Tap the water to make ripples, or tap an axolotl to startle it. Press Enter to drop a pebble in."></canvas>
+                <div class="pond-overlay-content">
+                    <div class="footer">
+                        <blockquote class="footer-quote">
+                            <p class="footer-quote-text">"I wonder if Rita is looking at this same moon at this same moment."</p>
+                            <cite class="footer-quote-author">~ Dexter</cite>
+                        </blockquote>
+
+                        <div class="footer-bottom">
+                            <nav class="footer-nav" aria-label="Footer navigation">
+                            <a href="#top">Home</a>
+                            <a href="#about">About</a>
+                            <a href="my-gear.html">Gear</a>
+                            <a href="resume.pdf" target="_blank" rel="noopener noreferrer">Resume</a>
+                            <a href="https://github.com/TejasKathuria" target="_blank" rel="noopener noreferrer">GitHub</a>
+                            <a href="https://www.linkedin.com/in/tejas-kathuria-0418a5210/" target="_blank"
+                                rel="noopener noreferrer">LinkedIn</a>
+                            <a href="https://twitter.com/tejaskathuria_" target="_blank" rel="noopener noreferrer">Twitter / X</a>
+                            <a href="https://www.instagram.com/tejaskathuria_/" target="_blank"
+                                rel="noopener noreferrer">Instagram</a>
+                            <a href="https://youtube.com/@tejaskathuria?si=Qx_hOdwHN3QdiLei" target="_blank"
+                                rel="noopener noreferrer">YouTube</a>
+                            <a href="mailto:work.tejaskathuria@gmail.com">Email</a>
+                        </nav>
+
+                            <div class="footer-copyright">
+                                <span id="live-clock">--:--:-- IST</span>
+                                <span>~ crafted with passion by Tejas Kathuria · © 2026</span>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </section>
+            </div>
+        </footer>
+    </div>
 
-            <!-- My Everyday Gear -->
-            <section class="section-block reveal-item" id="gear-section">
-                <h2 class="section-heading">My Everyday Gear</h2>
-                <div class="gear-grid"
-                    style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-top: 1rem;">
-                    <div class="gear-card"
-                        style="padding: 1.25rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface);">
-                        <span
-                            style="font-size: 0.72rem; font-family: var(--font-mono); color: #3b82f6; text-transform: uppercase;">Primary
-                            Laptop</span>
-                        <h3 style="margin: 0.25rem 0 0.5rem; font-size: 1.05rem;">Apple MacBook Air M4 13"</h3>
-                        <p style="margin: 0; font-size: 0.85rem; color: var(--ink-muted);">16GB Unified RAM · 512GB SSD
-                            Storage · Apple Silicon M4</p>
-                    </div>
-                    <div class="gear-card"
-                        style="padding: 1.25rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface);">
-                        <span
-                            style="font-size: 0.72rem; font-family: var(--font-mono); color: #3b82f6; text-transform: uppercase;">Secondary
-                            Windows Machine</span>
-                        <h3 style="margin: 0.25rem 0 0.5rem; font-size: 1.05rem;">HP 15s</h3>
-                        <p style="margin: 0; font-size: 0.85rem; color: var(--ink-muted);">Intel Core i3 · 16GB RAM ·
-                            1.5TB Storage</p>
-                    </div>
-                    <div class="gear-card"
-                        style="padding: 1.25rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface);">
-                        <h3 style="margin: 0; font-size: 1.05rem;">iPhone 17</h3>
-                    </div>
-                    <div class="gear-card"
-                        style="padding: 1.25rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface);">
-                        <span
-                            style="font-size: 0.72rem; font-family: var(--font-mono); color: #3b82f6; text-transform: uppercase;">Audio</span>
-                        <h3 style="margin: 0.25rem 0 0; font-size: 1.05rem;">Sony WH-1000XM5</h3>
-                    </div>
-                    <div class="gear-card"
-                        style="padding: 1.25rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface);">
-                        <span
-                            style="font-size: 0.72rem; font-family: var(--font-mono); color: #3b82f6; text-transform: uppercase;">Tablet</span>
-                        <h3 style="margin: 0.25rem 0 0; font-size: 1.05rem;">iPad (8th Generation)</h3>
-                    </div>
+    <!-- Spotlight Modal (Folder & Card Viewer) -->
+    <div class="spotlight-overlay" id="spotlight-overlay" aria-hidden="true" role="dialog" aria-modal="true">
+        <div class="spotlight-stage">
+            <button type="button" class="spotlight-arrow" id="spotlight-prev-btn" aria-label="Previous item">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <div class="spotlight-card">
+                <div class="spotlight-media">
+                    <img id="spotlight-img" src="" alt="">
                 </div>
-            </section>
-
-            <!-- Footer -->
-            <footer class="footer">
-                <div class="footer-sticker-wrap">
-                    <div class="footer-cute-sticker" tabindex="0" role="button"
-                        aria-label="Credits to MJ for motivation ;)">
-                        <img class="footer-cute-sticker__art" src="Stickers/cutestickerm.png?v=3" alt="Cute sticker"
-                            draggable="false">
-                        <span class="footer-cute-sticker__tip" aria-hidden="true">Credits to MJ for motivation ;)</span>
-                    </div>
-                </div>
-
-                <nav class="footer-nav" aria-label="Footer navigation">
-                    <a href="#ipod-stage">iPod</a>
-                    <a href="#about">About</a>
-                    <a href="#gear-section">Gear</a>
-                    <a href="https://github.com/TejasKathuria" target="_blank" rel="noopener noreferrer">GitHub</a>
-                    <a href="https://www.linkedin.com/in/tejas-kathuria-0418a5210/" target="_blank"
-                        rel="noopener noreferrer">LinkedIn</a>
-                    <a href="https://twitter.com/tejaskathuria_" target="_blank" rel="noopener noreferrer">Twitter /
-                        X</a>
-                    <a href="https://www.instagram.com/tejaskathuria_/" target="_blank"
-                        rel="noopener noreferrer">Instagram</a>
-                    <a href="https://youtube.com/@tejaskathuria?si=Qx_hOdwHN3QdiLei" target="_blank"
-                        rel="noopener noreferrer">YouTube</a>
-                    <a href="mailto:work.tejaskathuria@gmail.com">Email</a>
-                </nav>
-
-                <div class="footer-copyright">
-                    <span id="live-clock">--:--:-- IST</span>
-                    <span>~ crafted with passion by Tejas Kathuria · © 2026</span>
-                </div>
-            </footer>
-        </main>
-    </div>
-
-    <!-- Modals (Preserved for full compatibility) -->
-    <div id="modal-gear" class="modal-layer" aria-hidden="true" role="dialog">
-        <div class="modal-box">
-            <div class="modal-header-bar">
-                <h3 class="modal-title-text">My Gear &amp; Setup</h3>
-                <button type="button" class="modal-close-btn" data-close-modal="modal-gear"
-                    aria-label="Close">×</button>
+                <div class="spotlight-thumbs" id="spotlight-thumbs"></div>
+                <p class="spotlight-caption" id="spotlight-caption"></p>
             </div>
-            <div style="font-size: 0.95rem; line-height: 1.6; color: var(--ink);">
-                <p><strong>Primary laptop:</strong> MacBook Air M4 13" (16GB Unified RAM · 512GB SSD)</p>
-                <p><strong>Windows Laptop:</strong> HP 15s (Intel Core i3 · 16GB RAM · 1.5TB Storage)</p>
-                <p><strong>Headphones:</strong> Sony WH-1000XM5</p>
-                <p><strong>Phone:</strong> iPhone 17 · <strong>Tablet:</strong> iPad (8th Generation)</p>
-                <a href="my-gear.html" style="color: #3b82f6; font-weight: 600; text-decoration: none;">View Full Gear
-                    Page ↗</a>
-            </div>
+            <button type="button" class="spotlight-arrow" id="spotlight-next-btn" aria-label="Next item">
+                <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+        <div class="spotlight-actions">
+            <a class="spotlight-btn spotlight-btn--primary" id="spotlight-primary-btn">View certifications</a>
+            <button type="button" class="spotlight-btn spotlight-btn--close" id="spotlight-close-btn">Close</button>
         </div>
     </div>
 
-    <div id="modal-guitar" class="modal-layer" aria-hidden="true" role="dialog">
-        <div class="modal-box">
-            <div class="modal-header-bar">
-                <h3 class="modal-title-text">Music &amp; Guitars 🎸</h3>
-                <button type="button" class="modal-close-btn" data-close-modal="modal-guitar"
-                    aria-label="Close">×</button>
-            </div>
-            <p>When I'm away from the keyboard and code editor, you'll almost always find me with a guitar in hand. I
-                play both acoustic fingerstyle and electric guitars.</p>
-        </div>
+    <!-- Interactive Dotted-Grid Playground Canvas -->
+    <div class="playground-overlay" id="playground-overlay" aria-hidden="true">
+        <div class="playground-canvas" id="playground-canvas"></div>
+    </div>
+    <div class="playground-zoom-controls" aria-label="Playground zoom controls">
+        <button type="button" class="pg-zoom-btn" id="pg-zoom-in" aria-label="Zoom in">+</button>
+        <button type="button" class="pg-zoom-btn" id="pg-zoom-out" aria-label="Zoom out">−</button>
     </div>
 
-    <div id="modal-youtube" class="modal-layer" aria-hidden="true" role="dialog">
-        <div class="modal-box">
-            <div class="modal-header-bar">
-                <h3 class="modal-title-text">YouTube Channel 🎬</h3>
-                <button type="button" class="modal-close-btn" data-close-modal="modal-youtube"
-                    aria-label="Close">×</button>
-            </div>
-            <p>I started creating videos when I was just seven years old! Over the years I've shared tech tutorials,
-                experiments, and creative projects.</p>
-            <p><a href="https://youtube.com/@tejaskathuria?si=Qx_hOdwHN3QdiLei" target="_blank"
-                    rel="noopener noreferrer" style="color: #3b82f6; font-weight: 600;">Visit @TejasKathuria on YouTube
-                    ↗</a></p>
-        </div>
-    </div>
-
-    <div id="modal-contact" class="modal-layer" aria-hidden="true" role="dialog">
-        <div class="modal-box">
-            <div class="modal-header-bar">
-                <h3 class="modal-title-text">Get in Touch ✉️</h3>
-                <button type="button" class="modal-close-btn" data-close-modal="modal-contact"
-                    aria-label="Close">×</button>
-            </div>
-            <p>Whether you want to discuss AI projects, software development, guitar music, or motorcycles, feel free to
-                drop an email:</p>
-            <p><a href="mailto:work.tejaskathuria@gmail.com"
-                    style="color: #3b82f6; font-weight: 600;">work.tejaskathuria@gmail.com ↗</a></p>
-        </div>
-    </div>
-
-    <div id="modal-swiftui" class="modal-layer" aria-hidden="true" role="dialog">
-        <div class="modal-box">
-            <div class="modal-header-bar">
-                <h3 class="modal-title-text">iOS &amp; SwiftUI Development 📱</h3>
-                <button type="button" class="modal-close-btn" data-close-modal="modal-swiftui"
-                    aria-label="Close">×</button>
-            </div>
-            <p>I build native applications for iOS and macOS using Apple's declarative SwiftUI framework. I love
-                crafting responsive, fluid interfaces with delightful micro-interactions.</p>
-        </div>
-    </div>
-
-    <div id="modal-awards" class="modal-layer" aria-hidden="true" role="dialog">
-        <div class="modal-box">
-            <div class="modal-header-bar">
-                <h3 class="modal-title-text">Certificates &amp; Awards 🏆</h3>
-                <button type="button" class="modal-close-btn" data-close-modal="modal-awards"
-                    aria-label="Close">×</button>
-            </div>
-            <div style="display: flex; flex-direction: column; gap: 1rem;">
-                <img src="awards/Harvard University.png" alt="Harvard University"
-                    style="width: 100%; border-radius: 8px;">
-                <img src="awards/intel_certificate.png" alt="Intel" style="width: 100%; border-radius: 8px;">
-                <img src="awards/microsoft_certificate.png" alt="Microsoft" style="width: 100%; border-radius: 8px;">
-                <img src="awards/guvi_certificate.png" alt="GUVI" style="width: 100%; border-radius: 8px;">
-            </div>
-        </div>
-    </div>
-
-    <!-- GitHub Tooltip -->
-    <div id="gh-tooltip" class="gh-tooltip" role="tooltip" aria-hidden="true"></div>
-
-    <!-- Core Interactive Scripts -->
-    <script src="background-ripple.js?v=3"></script>
-    <script src="cursor.js?v=3"></script>
-    <script src="ipod.js?v=75"></script></script></script></script>
-    <script src="script.js?v=5"></script>
+    <script>
+        window.AKANE_BASE = "akane/";
+        window.AKANE_ASSETS = { "tree.mp4": "akane/tree.mp4?v=6" };
+    </script>
+    <script src="akane/akane.js?v=3"></script>
+    <script>
+        if (window.akane && window.akane.ready) {
+            window.akane.ready.then(() => {
+                window.akane.set({
+                    skyTint: '#c8e3ff',
+                    mountainTint: '#d6e9ff',
+                    cloudTint: '#f8fbff',
+                    leafTint: '#fff0f5',
+                    leafSize: 1.1
+                });
+            });
+        }
+    </script>
+    <script src="portfolio.js?v=13"></script>
+    <script src="pond-footer.js?v=4"></script>
 </body>
 
 </html>
