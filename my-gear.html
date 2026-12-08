@@ -4,122 +4,221 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Gear &amp; Setup — Tejas Kathuria</title>
+    <title>My Gear — Tejas Kathuria</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
     <meta name="description" content="Tools, devices, and workspace setup used by Tejas Kathuria.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=2">
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="portfolio.css?v=41">
+    <style>
+        .gear-page {
+            max-width: 880px;
+            margin: 0 auto;
+            padding: 6.5rem 1.5rem 4rem;
+        }
+
+        .gear-header {
+            margin-bottom: 2.25rem;
+        }
+
+        .gear-back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: var(--ink-muted);
+            text-decoration: none;
+            margin-bottom: 0.9rem;
+            transition: color 0.16s ease, transform 0.16s ease;
+        }
+
+        .gear-back-link:hover {
+            color: var(--ink);
+            transform: translateX(-2px);
+        }
+
+        .gear-title {
+            font-family: var(--font-serif);
+            font-size: clamp(2.4rem, 4.2vw, 3.25rem);
+            font-weight: 400;
+            line-height: 1.05;
+            color: var(--ink);
+        }
+
+        .gear-subtitle {
+            margin-top: 0.55rem;
+            font-size: 0.96rem;
+            color: var(--ink-muted);
+            max-width: 56ch;
+        }
+
+        .gear-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem;
+        }
+
+        .gear-card {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+            padding: 1.25rem 1.35rem;
+            border-radius: 16px;
+            border: 1px solid rgba(17, 17, 19, 0.08);
+            background: #ffffff;
+            transition: transform 0.22s var(--ease-out), border-color 0.2s ease, box-shadow 0.22s ease;
+        }
+
+        .gear-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(17, 17, 19, 0.18);
+            box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.14);
+        }
+
+        .gear-cat {
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--ink-muted);
+        }
+
+        .gear-name {
+            font-family: var(--font-sans);
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--ink);
+            letter-spacing: -0.01em;
+        }
+
+        .gear-specs {
+            font-size: 0.88rem;
+            line-height: 1.5;
+            color: #3f3f46;
+        }
+
+        .gear-footer {
+            max-width: 880px;
+            margin: 0 auto;
+            padding: 1.5rem 1.5rem 2.5rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        @media (max-width: 640px) {
+            .gear-page {
+                padding: 5.5rem 1.1rem 3rem;
+            }
+
+            .gear-grid {
+                grid-template-columns: 1fr;
+                gap: 0.85rem;
+            }
+
+            .gear-card {
+                padding: 1rem 1.1rem;
+            }
+        }
+    </style>
 </head>
 
 <body>
-    <!-- Top Navigation -->
-    <header class="top-nav">
-        <a href="index.html" class="brand-link">
-            <span>←</span> back to home
+    <header class="top-bar">
+        <a href="index.html" class="brand-pill" aria-label="Back to Tejas Kathuria Home">
+            <img src="other_assets/tejas_profile.jpg" alt="Tejas Kathuria">
         </a>
 
-        <button type="button" id="theme-toggle" class="theme-toggle-button" aria-label="Toggle theme">
-            <span class="sun-svg">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="4"></circle>
-                    <path d="M12 2v2"></path>
-                    <path d="M12 20v2"></path>
-                    <path d="m4.93 4.93 1.41 1.41"></path>
-                    <path d="m17.66 17.66 1.41 1.41"></path>
-                    <path d="M2 12h2"></path>
-                    <path d="M20 12h2"></path>
-                    <path d="m6.34 17.66-1.41 1.41"></path>
-                    <path d="m19.07 4.93-1.41 1.41"></path>
-                </svg>
-            </span>
-            <span class="moon-svg">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
-                </svg>
-            </span>
-        </button>
+        <div class="nav-pill-wrap">
+            <div class="nav-pill">
+                <a href="mailto:work.tejaskathuria@gmail.com" class="nav-pill-btn">Contact</a>
+                <button type="button" class="nav-pill-btn is-light" id="menu-toggle-btn" aria-expanded="false" aria-controls="nav-dropdown">
+                    Menu
+                </button>
+            </div>
+            <nav class="nav-dropdown" id="nav-dropdown" aria-label="Site navigation">
+                <a href="index.html#about" class="nav-drop-item">About me</a>
+                <a href="projects.html" class="nav-drop-item">Projects</a>
+                <a href="index.html#activity" class="nav-drop-item">GitHub Activity</a>
+                <a href="certifications.html" class="nav-drop-item">Certifications</a>
+                <a href="resume.pdf" target="_blank" rel="noopener noreferrer" class="nav-drop-item">Resume</a>
+                <a href="my-gear.html" class="nav-drop-item">My Gear</a>
+            </nav>
+        </div>
     </header>
 
-    <div class="content-container" style="padding-top: 5.5rem;">
-        <main id="main">
-            <section class="section" style="margin-top: 0;">
-                <p class="section-eyebrow">Workspace &amp; Hardware</p>
-                <h1 class="section-heading">My Everyday Gear</h1>
-                <p style="color: var(--ink-muted); margin-bottom: 2rem;">
-                    A curated collection of machines, audio gear, mobile devices, and musical instruments I use daily for software development, learning, and creative projects.
-                </p>
+    <main class="gear-page" id="main">
+        <header class="gear-header">
+            <a href="index.html" class="gear-back-link">← Back to home</a>
+            <h1 class="gear-title">My Everyday Gear</h1>
+            <p class="gear-subtitle">
+                Machines, audio gear, mobile devices, and instruments I use daily for software development, learning, and creative projects.
+            </p>
+        </header>
 
-                <div class="gear-grid">
-                    <div class="gear-card">
-                        <div class="gear-details">
-                            <span class="gear-cat">Primary laptop</span>
-                            <h2 class="gear-name">Apple MacBook Air M4 13"</h2>
-                            <p class="gear-specs">16GB Unified RAM · 512GB SSD Storage · Apple Silicon</p>
-                        </div>
-                    </div>
+        <div class="gear-grid">
+            <article class="gear-card">
+                <span class="gear-cat">Primary Laptop</span>
+                <h2 class="gear-name">Apple MacBook Air M4 13"</h2>
+                <p class="gear-specs">16GB Unified RAM · 512GB SSD Storage · Apple Silicon</p>
+            </article>
 
-                    <div class="gear-card">
-                        <div class="gear-details">
-                            <span class="gear-cat">Secondary Windows Machine</span>
-                            <h2 class="gear-name">HP 15s</h2>
-                            <p class="gear-specs">Intel Core i3 · 16GB RAM · 1.5TB Storage</p>
-                        </div>
-                    </div>
+            <article class="gear-card">
+                <span class="gear-cat">Secondary Machine</span>
+                <h2 class="gear-name">HP 15s</h2>
+                <p class="gear-specs">Intel Core i3 · 16GB RAM · 1.5TB Storage</p>
+            </article>
 
-                    <div class="gear-card">
-                        <div class="gear-details">
-                            <span class="gear-cat">Pocket Device</span>
-                            <h2 class="gear-name">iPhone 12 Mini</h2>
-                            <p class="gear-specs">Compact daily phone for calls, quick testing, and on-the-go browsing</p>
-                        </div>
-                    </div>
+            <article class="gear-card">
+                <span class="gear-cat">Pocket Device</span>
+                <h2 class="gear-name">iPhone 12 Mini</h2>
+                <p class="gear-specs">Compact daily phone for calls, quick testing, and on-the-go browsing</p>
+            </article>
 
-                    <div class="gear-card">
-                        <div class="gear-details">
-                            <span class="gear-cat">Audio &amp; Focus</span>
-                            <h2 class="gear-name">Sony WH-1000XM5</h2>
-                            <p class="gear-specs">Active Noise Cancelling · Wireless Over-Ear Headphones</p>
-                        </div>
-                    </div>
+            <article class="gear-card">
+                <span class="gear-cat">Audio &amp; Focus</span>
+                <h2 class="gear-name">Sony WH-1000XM5</h2>
+                <p class="gear-specs">Active Noise Cancelling · Wireless Over-Ear Headphones</p>
+            </article>
 
-                    <div class="gear-card">
-                        <div class="gear-details">
-                            <span class="gear-cat">Digital Tablet</span>
-                            <h2 class="gear-name">iPad (8th Generation)</h2>
-                            <p class="gear-specs">Digital note-taking, sketching UI concepts, and reading docs</p>
-                        </div>
-                    </div>
+            <article class="gear-card">
+                <span class="gear-cat">Digital Tablet</span>
+                <h2 class="gear-name">iPad (8th Generation)</h2>
+                <p class="gear-specs">Digital note-taking, sketching UI concepts, and reading docs</p>
+            </article>
 
-                    <div class="gear-card">
-                        <div class="gear-details">
-                            <span class="gear-cat">Musical Instruments</span>
-                            <h2 class="gear-name">Guitars</h2>
-                            <p class="gear-specs">Acoustic &amp; Electric 6-string guitars for music exploration</p>
-                        </div>
-                    </div>
-                </div>
-            </section>
-        </main>
+            <article class="gear-card">
+                <span class="gear-cat">Musical Instruments</span>
+                <h2 class="gear-name">Guitars</h2>
+                <p class="gear-specs">Acoustic &amp; Electric 6-string guitars for music exploration</p>
+            </article>
+        </div>
+    </main>
 
-        <footer class="footer">
-            <nav class="footer-nav" aria-label="Footer links">
-                <a href="https://github.com/TejasKathuria" target="_blank" rel="noopener noreferrer">GitHub</a>
-                <a href="https://twitter.com/tejaskathuria_" target="_blank" rel="noopener noreferrer">Twitter / X</a>
-                <a href="https://www.instagram.com/tejaskathuria_/" target="_blank" rel="noopener noreferrer">Instagram</a>
-                <a href="https://youtube.com/@tejaskathuria?si=Qx_hOdwHN3QdiLei" target="_blank" rel="noopener noreferrer">YouTube</a>
-                <a href="mailto:work.tejaskathuria@gmail.com">Email</a>
-            </nav>
-            <div class="footer-copyright">
-                <span>Based in India · <strong id="live-clock">--:--:-- IST</strong></span>
-                <span>~ crafted with passion by Tejas Kathuria · © 2026</span>
-            </div>
-        </footer>
-    </div>
+    <footer class="gear-footer" aria-label="Footer">
+        <nav class="footer-nav" aria-label="Footer navigation">
+            <a href="index.html">Home</a>
+            <a href="index.html#about">About</a>
+            <a href="projects.html">Projects</a>
+            <a href="certifications.html">Certifications</a>
+            <a href="resume.pdf" target="_blank" rel="noopener noreferrer">Resume</a>
+            <a href="https://github.com/TejasKathuria" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="mailto:work.tejaskathuria@gmail.com">Email</a>
+        </nav>
+        <div class="footer-copyright">
+            <span id="live-clock">--:--:-- IST</span>
+            <span>~ crafted with passion by Tejas Kathuria · © 2026</span>
+        </div>
+    </footer>
 
-    <script src="script.js?v=2"></script>
-    <script src="cursor.js?v=2"></script>
+    <script src="portfolio.js?v=16"></script>
 </body>
 
 </html>

@@ -180,11 +180,11 @@
                 return;
             }
             if (key === 'projects') {
-                window.location.href = 'projects.html';
+                openSubpage('projects.html');
                 return;
             }
             if (key === 'playground') {
-                window.location.href = 'certifications.html';
+                openSubpage('certifications.html');
                 return;
             }
             if (key) openSpotlight(key, 0);
@@ -662,12 +662,16 @@
     // Live Last.fm Last Played Track (Song Name — Artist)
     async function initLastPlayedTrack() {
         const textEl = document.getElementById('last-played-text');
+        const artistEl = document.getElementById('last-played-artist');
         const labelEl = document.getElementById('last-played-label');
         if (!textEl) return;
 
+        const cleanTitle = (raw) => String(raw || '').replace(/\s*[\(\[]From\s+[^\)\]]*[\)\]]/gi, '').trim();
+
         const setTrack = (title, artist, nowPlaying) => {
             if (labelEl) labelEl.textContent = nowPlaying ? 'Now playing' : 'Last played';
-            textEl.textContent = `${title} — ${artist}`;
+            textEl.textContent = cleanTitle(title);
+            if (artistEl) artistEl.textContent = artist || '';
         };
 
         try {
@@ -718,4 +722,158 @@
     }
     updateClock();
     setInterval(updateClock, 1000);
+
+    // Seamless in-page subpage overlay (prevents full website reload on Back to home)
+    const path = window.location.pathname;
+    const isHomePage = path === '/' || path.endsWith('/index.html') || path === '';
+    const SUBPAGE_FILES = new Set(['my-gear.html', 'projects.html', 'certifications.html']);
+    const subpageCache = new Map();
+    const injectedStyles = new Set();
+    let subpageOverlay = null;
+    let activeSubpage = null;
+    const homeTitle = document.title;
+
+    function ensureSubpageOverlay() {
+        if (subpageOverlay) return subpageOverlay;
+        subpageOverlay = document.createElement('div');
+        subpageOverlay.id = 'subpage-overlay';
+        subpageOverlay.className = 'subpage-overlay';
+        subpageOverlay.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(subpageOverlay);
+        return subpageOverlay;
+    }
+
+    function closeSubpage(skipHistory = false) {
+        if (!activeSubpage) return;
+        activeSubpage = null;
+        if (subpageOverlay) {
+            subpageOverlay.classList.remove('is-open');
+            subpageOverlay.setAttribute('aria-hidden', 'true');
+        }
+        document.body.style.overflow = '';
+        document.title = homeTitle;
+        if (!skipHistory && window.location.pathname.split('/').pop() !== 'index.html' && window.location.pathname !== '/') {
+            if (window.history.state && window.history.state.subpage) {
+                window.history.back();
+            } else {
+                window.history.replaceState(null, '', 'index.html');
+            }
+        }
+    }
+
+    async function openSubpage(url, push = true) {
+        if (!isHomePage) {
+            window.location.href = url;
+            return;
+        }
+        closeMenu();
+        closeSpotlight();
+        try {
+            let entry = subpageCache.get(url);
+            if (!entry) {
+                const res = await fetch(url);
+                if (!res.ok) throw new Error('Fetch failed');
+                const html = await res.text();
+                const doc = new DOMParser().parseFromString(html, 'text/html');
+                const styles = Array.from(doc.querySelectorAll('head style')).map((s) => s.textContent).join('\n');
+                const main = doc.querySelector('main');
+                const footer = doc.querySelector('footer');
+                entry = {
+                    title: doc.title || homeTitle,
+                    styles,
+                    html: (main ? main.outerHTML : '') + (footer ? footer.outerHTML : '')
+                };
+                subpageCache.set(url, entry);
+            }
+
+            if (entry.styles && !injectedStyles.has(url)) {
+                const styleEl = document.createElement('style');
+                styleEl.textContent = entry.styles;
+                document.head.appendChild(styleEl);
+                injectedStyles.add(url);
+            }
+
+            const overlay = ensureSubpageOverlay();
+            overlay.innerHTML = entry.html;
+            overlay.scrollTop = 0;
+            overlay.classList.add('is-open');
+            overlay.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+            document.title = entry.title;
+            activeSubpage = url;
+            updateClock();
+
+            if (push) {
+                window.history.pushState({ subpage: url }, entry.title, url);
+            }
+        } catch (err) {
+            window.location.href = url;
+        }
+    }
+
+    if (isHomePage) {
+        document.addEventListener('click', (e) => {
+            const link = e.target.closest('a[href]');
+            if (!link) return;
+            const href = link.getAttribute('href');
+            if (!href) return;
+
+            if (SUBPAGE_FILES.has(href)) {
+                e.preventDefault();
+                openSubpage(href, true);
+                return;
+            }
+
+            if (activeSubpage && (href === 'index.html' || href === '#hero' || link.id === 'brand-home-pill')) {
+                e.preventDefault();
+                closeSubpage(false);
+                if (href === '#hero' || link.id === 'brand-home-pill') {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+                return;
+            }
+
+            if (activeSubpage && href.startsWith('index.html#')) {
+                e.preventDefault();
+                const hash = href.slice('index.html'.length);
+                closeMenu();
+                closeSubpage(false);
+                requestAnimationFrame(() => {
+                    document.querySelector(hash)?.scrollIntoView({ behavior: 'smooth' });
+                });
+            }
+        });
+
+        window.addEventListener('popstate', (e) => {
+            if (e.state && e.state.subpage && SUBPAGE_FILES.has(e.state.subpage)) {
+                openSubpage(e.state.subpage, false);
+            } else if (activeSubpage) {
+                closeSubpage(true);
+            }
+        });
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && activeSubpage) {
+                closeSubpage(false);
+            }
+        });
+    }
+
+    // Return to home without full reload when navigating back from standalone subpages
+    if (!isHomePage) {
+        document.querySelectorAll('a[href="index.html"]').forEach((link) => {
+            link.addEventListener('click', (e) => {
+                if (window.history.length > 1 && document.referrer) {
+                    try {
+                        const ref = new URL(document.referrer);
+                        const refPath = ref.pathname;
+                        if (ref.origin === window.location.origin && (refPath === '/' || refPath.endsWith('/index.html'))) {
+                            e.preventDefault();
+                            window.history.back();
+                        }
+                    } catch (err) {}
+                }
+            });
+        });
+    }
 })();
