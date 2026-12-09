@@ -728,8 +728,8 @@
     setInterval(updateClock, 1000);
 
     // Seamless in-page subpage overlay (prevents full website reload on Back to home)
-    const path = window.location.pathname;
-    const isHomePage = path === '/' || path.endsWith('/index.html') || path === '';
+    const isHomePath = (p) => p === '/' || p.endsWith('/') || p.endsWith('/index.html') || p === '';
+    const isHomePage = isHomePath(window.location.pathname);
     const SUBPAGE_FILES = new Set(['my-gear.html', 'projects.html', 'certifications.html', 'contact.html']);
     const subpageCache = new Map();
     const subpageInflight = new Map();
@@ -796,7 +796,7 @@
         }
         document.body.style.overflow = '';
         document.title = homeTitle;
-        if (!skipHistory && window.location.pathname.split('/').pop() !== 'index.html' && window.location.pathname !== '/') {
+        if (!skipHistory && !isHomePath(window.location.pathname)) {
             if (window.history.state && window.history.state.subpage) {
                 window.history.back();
             } else {
@@ -867,12 +867,6 @@
         document.addEventListener('pointerenter', (e) => prefetchFromTarget(e.target), true);
         document.addEventListener('touchstart', (e) => prefetchFromTarget(e.target), { passive: true, capture: true });
     }
-                window.history.pushState({ subpage: url }, entry.title, url);
-            }
-        } catch (err) {
-            window.location.href = url;
-        }
-    }
 
     if (isHomePage) {
         document.addEventListener('click', (e) => {
@@ -929,8 +923,7 @@
                 if (window.history.length > 1 && document.referrer) {
                     try {
                         const ref = new URL(document.referrer);
-                        const refPath = ref.pathname;
-                        if (ref.origin === window.location.origin && (refPath === '/' || refPath.endsWith('/index.html'))) {
+                        if (ref.origin === window.location.origin && isHomePath(ref.pathname)) {
                             e.preventDefault();
                             window.history.back();
                         }
