@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact — Tejas Kathuria</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
+    <meta name="description" content="Get in touch with Tejas Kathuria.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="portfolio.css?v=43">
+    <style>
+        .contact-page {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 6.5rem 1.5rem 4rem;
+        }
+
+        .contact-header {
+            margin-bottom: 1.75rem;
+        }
+
+        .contact-back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: var(--ink-muted);
+            text-decoration: none;
+            margin-bottom: 0.9rem;
+            transition: color 0.16s ease, transform 0.16s ease;
+        }
+
+        .contact-back-link:hover {
+            color: var(--ink);
+            transform: translateX(-2px);
+        }
+
+        .contact-title {
+            font-family: var(--font-serif);
+            font-size: clamp(2.4rem, 4.2vw, 3.25rem);
+            font-weight: 400;
+            line-height: 1.05;
+            color: var(--ink);
+        }
+
+        .contact-subtitle {
+            margin-top: 0.55rem;
+            font-size: 0.96rem;
+            color: var(--ink-muted);
+            max-width: 52ch;
+        }
+
+        .contact-email-banner {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.85rem;
+            padding: 1rem 1.25rem;
+            margin-bottom: 1.5rem;
+            border-radius: 16px;
+            border: 1px solid rgba(17, 17, 19, 0.08);
+            background: #ffffff;
+        }
+
+        .contact-email-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+            min-width: 0;
+        }
+
+        .contact-email-label {
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--ink-muted);
+        }
+
+        .contact-email-link {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--ink);
+            text-decoration: none;
+            word-break: break-all;
+        }
+
+        .contact-email-link:hover {
+            text-decoration: underline;
+        }
+
+        .contact-copy-btn {
+            padding: 0.45rem 0.85rem;
+            border-radius: 9999px;
+            border: 1px solid rgba(17, 17, 19, 0.12);
+            background: #fafafa;
+            color: var(--ink);
+            font-family: var(--font-sans);
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+        }
+
+        .contact-copy-btn:hover {
+            background: #ffffff;
+            border-color: rgba(17, 17, 19, 0.28);
+            transform: translateY(-1px);
+        }
+
+        .contact-form-card {
+            padding: 1.5rem;
+            border-radius: 18px;
+            border: 1px solid rgba(17, 17, 19, 0.08);
+            background: #ffffff;
+        }
+
+        .contact-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .contact-form-row {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem;
+        }
+
+        .contact-field {
+            display: flex;
+            flex-direction: column;
+            gap: 0.38rem;
+        }
+
+        .contact-label {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: var(--ink-muted);
+        }
+
+        .contact-input,
+        .contact-textarea {
+            width: 100%;
+            padding: 0.72rem 0.9rem;
+            border-radius: 12px;
+            border: 1px solid rgba(17, 17, 19, 0.12);
+            background: #fafafa;
+            color: var(--ink);
+            font-family: var(--font-sans);
+            font-size: 0.92rem;
+            transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .contact-input:focus,
+        .contact-textarea:focus {
+            outline: none;
+            background: #ffffff;
+            border-color: var(--ink);
+            box-shadow: 0 0 0 3px rgba(17, 17, 19, 0.07);
+        }
+
+        .contact-textarea {
+            min-height: 140px;
+            resize: vertical;
+            line-height: 1.55;
+        }
+
+        .contact-form-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.85rem;
+            margin-top: 0.25rem;
+        }
+
+        .contact-submit-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.72rem 1.45rem;
+            border-radius: 9999px;
+            border: 1px solid var(--ink);
+            background: var(--ink);
+            color: #ffffff;
+            font-family: var(--font-sans);
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.18s ease, transform 0.18s ease, opacity 0.18s ease;
+        }
+
+        .contact-submit-btn:hover:not(:disabled) {
+            background: #27272a;
+            transform: translateY(-1px);
+        }
+
+        .contact-submit-btn:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .contact-status {
+            font-size: 0.85rem;
+            color: var(--ink-muted);
+            min-height: 1.2em;
+        }
+
+        .contact-status.is-success {
+            color: #15803d;
+        }
+
+        .contact-status.is-error {
+            color: #b91c1c;
+        }
+
+        .contact-footer {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 1.5rem 1.5rem 2.5rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        @media (max-width: 640px) {
+            .contact-page {
+                padding: 5.5rem 1.1rem 3rem;
+            }
+
+            .contact-form-card {
+                padding: 1.1rem;
+            }
+
+            .contact-form-row {
+                grid-template-columns: 1fr;
+                gap: 0.85rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="top-bar">
+        <a href="index.html" class="brand-pill" aria-label="Back to Tejas Kathuria Home">
+            <img src="other_assets/tejas_profile.jpg" alt="Tejas Kathuria">
+        </a>
+
+        <div class="nav-pill-wrap">
+            <div class="nav-pill">
+                <a href="mailto:work.tejaskathuria@gmail.com" class="nav-pill-btn">Contact</a>
+                <button type="button" class="nav-pill-btn is-light" id="menu-toggle-btn" aria-expanded="false" aria-controls="nav-dropdown">
+                    Menu
+                </button>
+            </div>
+            <nav class="nav-dropdown" id="nav-dropdown" aria-label="Site navigation">
+                <a href="index.html#about" class="nav-drop-item">About me</a>
+                <a href="projects.html" class="nav-drop-item">Projects</a>
+                <a href="index.html#activity" class="nav-drop-item">GitHub Activity</a>
+                <a href="certifications.html" class="nav-drop-item">Certifications</a>
+                <a href="resume.pdf" target="_blank" rel="noopener noreferrer" class="nav-drop-item">Resume</a>
+                <a href="my-gear.html" class="nav-drop-item">My Gear</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="contact-page" id="main">
+        <header class="contact-header">
+            <a href="index.html" class="contact-back-link">← Back to home</a>
+            <h1 class="contact-title">Contact me</h1>
+            <p class="contact-subtitle">
+                Have a project, role, or idea in mind? Reach out directly or send a message below.
+            </p>
+        </header>
+
+        <div class="contact-email-banner">
+            <div class="contact-email-meta">
+                <span class="contact-email-label">Direct Email</span>
+                <a href="mailto:work.tejaskathuria@gmail.com" class="contact-email-link">work.tejaskathuria@gmail.com</a>
+            </div>
+            <button type="button" class="contact-copy-btn" data-copy-email="work.tejaskathuria@gmail.com">Copy email</button>
+        </div>
+
+        <section class="contact-form-card" aria-label="Contact form">
+            <form class="contact-form" id="contact-form">
+                <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
+                <div class="contact-form-row">
+                    <div class="contact-field">
+                        <label class="contact-label" for="contact-name">Name</label>
+                        <input class="contact-input" id="contact-name" name="name" type="text" placeholder="Your name" required>
+                    </div>
+                    <div class="contact-field">
+                        <label class="contact-label" for="contact-email">Email</label>
+                        <input class="contact-email contact-input" id="contact-email" name="email" type="email" placeholder="you@example.com" required>
+                    </div>
+                </div>
+
+                <div class="contact-field">
+                    <label class="contact-label" for="contact-subject">Subject</label>
+                    <input class="contact-input" id="contact-subject" name="subject" type="text" placeholder="What's this about?" required>
+                </div>
+
+                <div class="contact-field">
+                    <label class="contact-label" for="contact-message">Message</label>
+                    <textarea class="contact-textarea" id="contact-message" name="message" placeholder="Tell me about your project, timeline, or question..." required></textarea>
+                </div>
+
+                <div class="contact-form-actions">
+                    <button type="submit" class="contact-submit-btn">Send Message</button>
+                    <p class="contact-status" id="contact-status" role="status" aria-live="polite"></p>
+                </div>
+            </form>
+        </section>
+    </main>
+
+    <footer class="contact-footer" aria-label="Footer">
+        <nav class="footer-nav" aria-label="Footer navigation">
+            <a href="index.html">Home</a>
+            <a href="index.html#about">About</a>
+            <a href="projects.html">Projects</a>
+            <a href="certifications.html">Certifications</a>
+            <a href="my-gear.html">Gear</a>
+            <a href="resume.pdf" target="_blank" rel="noopener noreferrer">Resume</a>
+        </nav>
+        <div class="footer-copyright">
+            <span id="live-clock">--:--:-- IST</span>
+            <span>~ crafted with passion by Tejas Kathuria · © 2026</span>
+        </div>
+    </footer>
+
+    <script src="portfolio.js?v=18"></script>
+</body>
+
+</html>

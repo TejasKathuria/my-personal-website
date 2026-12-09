@@ -187,6 +187,10 @@
                 openSubpage('certifications.html');
                 return;
             }
+            if (key === 'contact') {
+                openSubpage('contact.html');
+                return;
+            }
             if (key) openSpotlight(key, 0);
         });
     });
@@ -726,12 +730,52 @@
     // Seamless in-page subpage overlay (prevents full website reload on Back to home)
     const path = window.location.pathname;
     const isHomePage = path === '/' || path.endsWith('/index.html') || path === '';
-    const SUBPAGE_FILES = new Set(['my-gear.html', 'projects.html', 'certifications.html']);
+    const SUBPAGE_FILES = new Set(['my-gear.html', 'projects.html', 'certifications.html', 'contact.html']);
     const subpageCache = new Map();
+    const subpageInflight = new Map();
     const injectedStyles = new Set();
     let subpageOverlay = null;
     let activeSubpage = null;
     const homeTitle = document.title;
+
+    function injectSubpageStyle(url, styles) {
+        if (!styles || injectedStyles.has(url)) return;
+        const styleEl = document.createElement('style');
+        styleEl.textContent = styles;
+        document.head.appendChild(styleEl);
+        injectedStyles.add(url);
+    }
+
+    function fetchSubpage(url) {
+        if (subpageCache.has(url)) return Promise.resolve(subpageCache.get(url));
+        if (subpageInflight.has(url)) return subpageInflight.get(url);
+
+        const promise = fetch(url)
+            .then((res) => {
+                if (!res.ok) throw new Error('Fetch failed');
+                return res.text();
+            })
+            .then((html) => {
+                const doc = new DOMParser().parseFromString(html, 'text/html');
+                const styles = Array.from(doc.querySelectorAll('head style')).map((s) => s.textContent).join('\n');
+                const main = doc.querySelector('main');
+                const footer = doc.querySelector('footer');
+                const entry = {
+                    title: doc.title || homeTitle,
+                    styles,
+                    html: (main ? main.outerHTML : '') + (footer ? footer.outerHTML : '')
+                };
+                subpageCache.set(url, entry);
+                injectSubpageStyle(url, styles);
+                return entry;
+            })
+            .finally(() => {
+                subpageInflight.delete(url);
+            });
+
+        subpageInflight.set(url, promise);
+        return promise;
+    }
 
     function ensureSubpageOverlay() {
         if (subpageOverlay) return subpageOverlay;
@@ -769,29 +813,8 @@
         closeMenu();
         closeSpotlight();
         try {
-            let entry = subpageCache.get(url);
-            if (!entry) {
-                const res = await fetch(url);
-                if (!res.ok) throw new Error('Fetch failed');
-                const html = await res.text();
-                const doc = new DOMParser().parseFromString(html, 'text/html');
-                const styles = Array.from(doc.querySelectorAll('head style')).map((s) => s.textContent).join('\n');
-                const main = doc.querySelector('main');
-                const footer = doc.querySelector('footer');
-                entry = {
-                    title: doc.title || homeTitle,
-                    styles,
-                    html: (main ? main.outerHTML : '') + (footer ? footer.outerHTML : '')
-                };
-                subpageCache.set(url, entry);
-            }
-
-            if (entry.styles && !injectedStyles.has(url)) {
-                const styleEl = document.createElement('style');
-                styleEl.textContent = entry.styles;
-                document.head.appendChild(styleEl);
-                injectedStyles.add(url);
-            }
+            const entry = await fetchSubpage(url);
+            injectSubpageStyle(url, entry.styles);
 
             const overlay = ensureSubpageOverlay();
             overlay.innerHTML = entry.html;
@@ -804,6 +827,46 @@
             updateClock();
 
             if (push) {
+                window.history.pushState({ subpage: url }, entry.title, url);
+            }
+        } catch (err) {
+            window.location.href = url;
+        }
+    }
+
+    if (isHomePage) {
+        const warmSubpages = () => {
+            SUBPAGE_FILES.forEach((url) => {
+                fetchSubpage(url).catch(() => {});
+            });
+        };
+        if ('requestIdleCallback' in window) {
+            window.requestIdleCallback(warmSubpages, { timeout: 1500 });
+        } else {
+            setTimeout(warmSubpages, 700);
+        }
+
+        const folderToUrl = {
+            projects: 'projects.html',
+            playground: 'certifications.html',
+            contact: 'contact.html'
+        };
+        const prefetchFromTarget = (target) => {
+            const link = target.closest?.('a[href]');
+            if (link) {
+                const href = link.getAttribute('href');
+                if (href && SUBPAGE_FILES.has(href)) fetchSubpage(href).catch(() => {});
+                return;
+            }
+            const card = target.closest?.('.folder-card[data-folder]');
+            if (card) {
+                const url = folderToUrl[card.getAttribute('data-folder')];
+                if (url) fetchSubpage(url).catch(() => {});
+            }
+        };
+        document.addEventListener('pointerenter', (e) => prefetchFromTarget(e.target), true);
+        document.addEventListener('touchstart', (e) => prefetchFromTarget(e.target), { passive: true, capture: true });
+    }
                 window.history.pushState({ subpage: url }, entry.title, url);
             }
         } catch (err) {
@@ -876,4 +939,84 @@
             });
         });
     }
+    // Contact form forwarding & email copy (works both in overlay and standalone)
+    document.addEventListener('click', async (e) => {
+        const copyBtn = e.target.closest('[data-copy-email]');
+        if (!copyBtn) return;
+        const email = copyBtn.getAttribute('data-copy-email');
+        if (!email) return;
+        try {
+            await navigator.clipboard.writeText(email);
+            const prev = copyBtn.textContent;
+            copyBtn.textContent = 'Copied!';
+            setTimeout(() => { copyBtn.textContent = prev; }, 1800);
+        } catch (err) {}
+    });
+
+    document.addEventListener('submit', async (e) => {
+        const form = e.target.closest('#contact-form');
+        if (!form) return;
+        e.preventDefault();
+
+        const honey = form.querySelector('input[name="_honey"]')?.value;
+        if (honey) return;
+
+        const name = form.querySelector('#contact-name')?.value.trim() || '';
+        const email = form.querySelector('#contact-email')?.value.trim() || '';
+        const subject = form.querySelector('#contact-subject')?.value.trim() || '';
+        const message = form.querySelector('#contact-message')?.value.trim() || '';
+        const submitBtn = form.querySelector('.contact-submit-btn');
+        const statusEl = form.querySelector('#contact-status');
+
+        if (!name || !email || !subject || !message) return;
+
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Sending...';
+        }
+        if (statusEl) {
+            statusEl.className = 'contact-status';
+            statusEl.textContent = '';
+        }
+
+        try {
+            const res = await fetch('https://formsubmit.co/ajax/work.tejaskathuria@gmail.com', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({
+                    name,
+                    email,
+                    _replyto: email,
+                    _subject: `[Portfolio] ${subject}`,
+                    message,
+                    _template: 'table'
+                })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok && (data.success === 'true' || data.success === true)) {
+                form.reset();
+                if (statusEl) {
+                    statusEl.className = 'contact-status is-success';
+                    statusEl.textContent = 'Message sent! Thanks for reaching out.';
+                }
+            } else {
+                throw new Error('Forwarding failed');
+            }
+        } catch (err) {
+            const mailtoUrl = `mailto:work.tejaskathuria@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(`From: ${name} (${email})\n\n${message}`)}`;
+            window.location.href = mailtoUrl;
+            if (statusEl) {
+                statusEl.className = 'contact-status';
+                statusEl.textContent = 'Opening your mail client to send directly.';
+            }
+        } finally {
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Send Message';
+            }
+        }
+    });
 })();
