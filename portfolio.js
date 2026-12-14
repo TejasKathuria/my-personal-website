@@ -1,4 +1,73 @@
 (function () {
+    // Hero iMessage bubble: typing dots for 3s then "Scroll to explore :)"
+    const heroImessage = document.getElementById('hero-imessage');
+    if (heroImessage) {
+        setTimeout(() => {
+            heroImessage.classList.remove('is-typing');
+        }, 3000);
+        heroImessage.addEventListener('click', () => {
+            document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' });
+        });
+    }
+
+    // Scroll-linked shared-element portrait glide (Hero -> About)
+    const heroPortrait = document.querySelector('.hero-portrait-img');
+    const aboutPortrait = document.querySelector('.about-cartoon-img');
+    if (heroPortrait && aboutPortrait) {
+        const flyer = document.createElement('img');
+        flyer.src = heroPortrait.getAttribute('src') || 'watercolor portrait.png';
+        flyer.alt = '';
+        flyer.setAttribute('aria-hidden', 'true');
+        flyer.className = 'hero-portrait-img scroll-portrait-flyer';
+        document.body.appendChild(flyer);
+        document.body.classList.add('has-scroll-portrait');
+
+        let rafId = 0;
+        const updatePortraitGlide = () => {
+            rafId = 0;
+            const sy = window.scrollY || window.pageYOffset || 0;
+            const srcRect = heroPortrait.getBoundingClientRect();
+            const dstRect = aboutPortrait.getBoundingClientRect();
+
+            if (!srcRect.width || !dstRect.width) return;
+
+            const dstDocTop = dstRect.top + sy;
+            const endScroll = Math.max(140, dstDocTop - Math.min(window.innerHeight * 0.28, 220));
+            const rawP = Math.min(1, Math.max(0, sy / endScroll));
+            const t = rawP < 0.5
+                ? 4 * rawP * rawP * rawP
+                : 1 - Math.pow(-2 * rawP + 2, 3) / 2;
+
+            const x = srcRect.left + (dstRect.left - srcRect.left) * t;
+            const y = srcRect.top + (dstRect.top - srcRect.top) * t;
+            const targetScale = dstRect.width / srcRect.width;
+            const scale = 1 + (targetScale - 1) * t;
+
+            flyer.style.width = `${srcRect.width}px`;
+            flyer.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+            document.body.classList.toggle('is-portrait-landed', rawP >= 0.995);
+        };
+
+        const scheduleGlide = () => {
+            if (!rafId) rafId = requestAnimationFrame(updatePortraitGlide);
+        };
+
+        // Keep flyer synced during the 3s iMessage expansion glide
+        setTimeout(() => {
+            const start = performance.now();
+            const trackExpand = (now) => {
+                updatePortraitGlide();
+                if (now - start < 550) requestAnimationFrame(trackExpand);
+            };
+            requestAnimationFrame(trackExpand);
+        }, 2980);
+
+        window.addEventListener('scroll', scheduleGlide, { passive: true });
+        window.addEventListener('resize', scheduleGlide, { passive: true });
+        window.addEventListener('load', scheduleGlide);
+        updatePortraitGlide();
+    }
+
     const PDF_ICON_DATA_URI = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140" fill="none"><rect width="120" height="140" rx="16" fill="#f4f4f6"/><path d="M24 14h50l26 26v82a6 6 0 0 1-6 6H24a6 6 0 0 1-6-6V20a6 6 0 0 1 6-6Z" fill="#ffffff" stroke="#d4d4d8" stroke-width="3"/><path d="M74 14v22a4 4 0 0 0 4 4h22" fill="#e4e4e7"/><rect x="26" y="60" width="68" height="28" rx="6" fill="#ef4444"/><text x="60" y="80" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="18" font-weight="800" letter-spacing="1">PDF</text><path d="M32 104h56M32 114h38" stroke="#a1a1aa" stroke-width="4" stroke-linecap="round"/></svg>`);
 
     const FOLDERS = {
@@ -457,6 +526,31 @@
         revealTargets.forEach((el) => io.observe(el));
     }
 
+    // About heading: bounce individual letters on hover
+    const aboutHeading = document.querySelector('.about-heading');
+    if (aboutHeading) {
+        const rawText = aboutHeading.textContent || '';
+        aboutHeading.textContent = '';
+        for (const ch of rawText) {
+            if (ch === ' ') {
+                aboutHeading.appendChild(document.createTextNode(' '));
+                continue;
+            }
+            const span = document.createElement('span');
+            span.className = 'about-char';
+            span.textContent = ch;
+            span.addEventListener('pointerenter', () => {
+                span.classList.remove('is-bouncing');
+                void span.offsetWidth;
+                span.classList.add('is-bouncing');
+            });
+            span.addEventListener('animationend', () => {
+                span.classList.remove('is-bouncing');
+            });
+            aboutHeading.appendChild(span);
+        }
+    }
+
     // Tech Stack: unique satisfying harmonic hover chime per icon
     const TECH_FREQS = [523.25, 587.33, 659.25, 783.99, 880.0, 987.77, 1046.5, 1174.66, 1318.51, 1567.98];
     let techAudioCtx = null;
@@ -890,9 +984,9 @@
                 return;
             }
 
-            if (activeSubpage && href.startsWith('index.html#')) {
+            if (activeSubpage && (href.startsWith('index.html#') || (href.startsWith('#') && href.length > 1))) {
                 e.preventDefault();
-                const hash = href.slice('index.html'.length);
+                const hash = href.startsWith('index.html#') ? href.slice('index.html'.length) : href;
                 closeMenu();
                 closeSubpage(false);
                 requestAnimationFrame(() => {
@@ -932,6 +1026,81 @@
             });
         });
     }
+    // Sliding black pill indicator in top navbar
+    const pillNavbar = document.querySelector('.pill-navbar');
+    if (pillNavbar) {
+        const indicator = document.createElement('span');
+        indicator.className = 'pill-nav-indicator';
+        indicator.setAttribute('aria-hidden', 'true');
+        pillNavbar.prepend(indicator);
+
+        const navLinks = Array.from(pillNavbar.querySelectorAll('.pill-nav-link'));
+        const moveIndicatorTo = (link) => {
+            navLinks.forEach((el) => el.classList.toggle('is-active-pill', el === link));
+            indicator.style.width = `${link.offsetWidth}px`;
+            indicator.style.transform = `translate3d(${link.offsetLeft}px, 0, 0)`;
+            indicator.style.opacity = '1';
+        };
+        const hideIndicator = () => {
+            navLinks.forEach((el) => el.classList.remove('is-active-pill'));
+            indicator.style.opacity = '0';
+        };
+
+        navLinks.forEach((link) => {
+            link.addEventListener('pointerenter', () => moveIndicatorTo(link));
+            link.addEventListener('focus', () => moveIndicatorTo(link));
+        });
+        pillNavbar.addEventListener('pointerleave', hideIndicator);
+        pillNavbar.addEventListener('focusout', (e) => {
+            if (!pillNavbar.contains(e.relatedTarget)) hideIndicator();
+        });
+
+        const syncNavbarScroll = () => {
+            pillNavbar.classList.toggle('is-scrolled', (window.scrollY || window.pageYOffset || 0) > 40);
+        };
+        window.addEventListener('scroll', syncNavbarScroll, { passive: true });
+        syncNavbarScroll();
+    }
+
+    // Top-right Aqua email copy button (green "Copied!" for 5s)
+    const aquaEmailBtn = document.getElementById('aqua-email-btn');
+    if (aquaEmailBtn) {
+        const label = aquaEmailBtn.querySelector('.aqua-email-label');
+        const defaultEmail = 'work.tejaskathuria@gmail.com';
+        let copiedTimer = null;
+        const triggerAquaAnim = () => {
+            aquaEmailBtn.classList.remove('is-animating');
+            void aquaEmailBtn.offsetWidth;
+            aquaEmailBtn.classList.add('is-animating');
+        };
+        aquaEmailBtn.addEventListener('animationend', (e) => {
+            if (e.animationName === 'aquaPop') aquaEmailBtn.classList.remove('is-animating');
+        });
+        aquaEmailBtn.addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText(defaultEmail);
+            } catch (err) {
+                const ta = document.createElement('textarea');
+                ta.value = defaultEmail;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+            }
+            aquaEmailBtn.classList.add('is-copied');
+            if (label) label.textContent = 'Copied!';
+            triggerAquaAnim();
+            clearTimeout(copiedTimer);
+            copiedTimer = setTimeout(() => {
+                aquaEmailBtn.classList.remove('is-copied');
+                if (label) label.textContent = defaultEmail;
+                triggerAquaAnim();
+            }, 5000);
+        });
+    }
+
     // Contact form forwarding & email copy (works both in overlay and standalone)
     document.addEventListener('click', async (e) => {
         const copyBtn = e.target.closest('[data-copy-email]');
