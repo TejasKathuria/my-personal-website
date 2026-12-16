@@ -10,9 +10,13 @@
         });
     }
 
-    // Scroll-linked shared-element portrait glide (Hero -> About)
+    // Scroll-linked shared-element portrait glide (GIFs tuck in -> Hero -> About)
     const heroPortrait = document.querySelector('.hero-portrait-img');
     const aboutPortrait = document.querySelector('.about-cartoon-img');
+    const gifWrap = document.querySelector('.hero-gif-stickers');
+    const gifStickers = gifWrap ? Array.from(gifWrap.querySelectorAll('.hero-gif-sticker')) : [];
+    const gifBaseRot = [-11, 9, -7, 8, -9];
+
     if (heroPortrait && aboutPortrait) {
         const flyer = document.createElement('img');
         flyer.src = heroPortrait.getAttribute('src') || 'watercolor portrait.png';
@@ -32,16 +36,46 @@
             if (!srcRect.width || !dstRect.width) return;
 
             const dstDocTop = dstRect.top + sy;
-            const endScroll = Math.max(140, dstDocTop - Math.min(window.innerHeight * 0.28, 220));
+            const endScroll = Math.max(220, dstDocTop - Math.min(window.innerHeight * 0.28, 220));
             const rawP = Math.min(1, Math.max(0, sy / endScroll));
-            const t = rawP < 0.5
-                ? 4 * rawP * rawP * rawP
-                : 1 - Math.pow(-2 * rawP + 2, 3) / 2;
+
+            // Phase 1 (0 -> 0.34): GIF stickers glide into the circular portrait frame
+            const gifP = Math.min(1, Math.max(0, rawP / 0.34));
+            const gt = 1 - Math.pow(1 - gifP, 3);
+            if (gifWrap && gifStickers.length) {
+                const wrapRect = gifWrap.getBoundingClientRect();
+                const cx = srcRect.left + srcRect.width / 2;
+                const cy = srcRect.top + srcRect.height / 2;
+                gifStickers.forEach((sticker, idx) => {
+                    if (gifP <= 0.001) {
+                        sticker.style.transform = '';
+                        sticker.style.opacity = '';
+                        sticker.style.pointerEvents = '';
+                        return;
+                    }
+                    const sx = wrapRect.left + sticker.offsetLeft + sticker.offsetWidth / 2;
+                    const syCenter = wrapRect.top + sticker.offsetTop + sticker.offsetHeight / 2;
+                    const dx = (cx - sx) * gt;
+                    const dy = (cy - syCenter) * gt;
+                    const sc = 1 - 0.82 * gt;
+                    const rot = (gifBaseRot[idx] || 0) * (1 - gt);
+                    sticker.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) scale(${sc.toFixed(3)}) rotate(${rot.toFixed(1)}deg)`;
+                    sticker.style.opacity = String(Math.max(0, 1 - Math.pow(gifP, 1.5)).toFixed(3));
+                    sticker.style.pointerEvents = gifP > 0.2 ? 'none' : '';
+                });
+            }
+
+            // Phase 2 (0.28 -> 1.0): Circular portrait glides down into About section
+            const portraitP = Math.min(1, Math.max(0, (rawP - 0.28) / 0.72));
+            const t = portraitP < 0.5
+                ? 4 * portraitP * portraitP * portraitP
+                : 1 - Math.pow(-2 * portraitP + 2, 3) / 2;
 
             const x = srcRect.left + (dstRect.left - srcRect.left) * t;
             const y = srcRect.top + (dstRect.top - srcRect.top) * t;
             const targetScale = dstRect.width / srcRect.width;
-            const scale = 1 + (targetScale - 1) * t;
+            const absorbPulse = rawP > 0 && rawP < 0.36 ? 0.04 * Math.sin(gifP * Math.PI) : 0;
+            const scale = 1 + (targetScale - 1) * t + absorbPulse;
 
             flyer.style.width = `${srcRect.width}px`;
             flyer.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
@@ -509,7 +543,7 @@
     }
 
     // Scroll-triggered blur-glide reveals for About Me & GitHub Activity
-    const revealTargets = document.querySelectorAll('.gh-card, .about-grid > div');
+    const revealTargets = document.querySelectorAll('.gh-card, .about-grid > div, .explore-card');
     if (revealTargets.length && 'IntersectionObserver' in window) {
         revealTargets.forEach((el, idx) => {
             el.classList.add('reveal-scroll');
@@ -911,9 +945,31 @@
             injectSubpageStyle(url, entry.styles);
 
             const overlay = ensureSubpageOverlay();
+            const wasOpen = overlay.classList.contains('is-open');
+
+            if (wasOpen) {
+                overlay.classList.add('is-switching');
+                await new Promise((r) => setTimeout(r, 140));
+            }
+
             overlay.innerHTML = entry.html;
             overlay.scrollTop = 0;
-            overlay.classList.add('is-open');
+
+            if (wasOpen) {
+                overlay.classList.add('is-switching');
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+                        overlay.classList.remove('is-switching');
+                    });
+                });
+            } else {
+                overlay.classList.remove('is-open', 'is-switching');
+                void overlay.offsetWidth;
+                requestAnimationFrame(() => {
+                    overlay.classList.add('is-open');
+                });
+            }
+
             overlay.setAttribute('aria-hidden', 'false');
             document.body.style.overflow = 'hidden';
             document.title = entry.title;
@@ -1026,6 +1082,57 @@
             });
         });
     }
+    // Dark / Light mode toggle
+    const themeToggleBtn = document.getElementById('theme-toggle-btn');
+    if (themeToggleBtn) {
+        const syncThemeAria = () => {
+            const isDark = document.documentElement.classList.contains('dark');
+            themeToggleBtn.setAttribute('aria-pressed', String(isDark));
+            themeToggleBtn.setAttribute('title', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+        };
+        syncThemeAria();
+        themeToggleBtn.addEventListener('click', (e) => {
+            const applyToggle = () => {
+                const isDark = document.documentElement.classList.toggle('dark');
+                try {
+                    localStorage.setItem('theme', isDark ? 'dark' : 'light');
+                } catch (err) {}
+                syncThemeAria();
+            };
+
+            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (!document.startViewTransition || reduceMotion) {
+                applyToggle();
+                return;
+            }
+
+            const rect = themeToggleBtn.getBoundingClientRect();
+            const x = rect.left + rect.width / 2;
+            const y = rect.top + rect.height / 2;
+            const endRadius = Math.hypot(
+                Math.max(x, window.innerWidth - x),
+                Math.max(y, window.innerHeight - y)
+            );
+
+            const transition = document.startViewTransition(applyToggle);
+            transition.ready.then(() => {
+                document.documentElement.animate(
+                    {
+                        clipPath: [
+                            `circle(0px at ${x}px ${y}px)`,
+                            `circle(${endRadius}px at ${x}px ${y}px)`
+                        ]
+                    },
+                    {
+                        duration: 560,
+                        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                        pseudoElement: '::view-transition-new(root)'
+                    }
+                );
+            }).catch(() => {});
+        });
+    }
+
     // Sliding black pill indicator in top navbar
     const pillNavbar = document.querySelector('.pill-navbar');
     if (pillNavbar) {
@@ -1055,8 +1162,9 @@
             if (!pillNavbar.contains(e.relatedTarget)) hideIndicator();
         });
 
+        const navCluster = pillNavbar.closest('.top-nav-cluster') || pillNavbar;
         const syncNavbarScroll = () => {
-            pillNavbar.classList.toggle('is-scrolled', (window.scrollY || window.pageYOffset || 0) > 40);
+            navCluster.classList.toggle('is-scrolled', (window.scrollY || window.pageYOffset || 0) > 40);
         };
         window.addEventListener('scroll', syncNavbarScroll, { passive: true });
         syncNavbarScroll();
