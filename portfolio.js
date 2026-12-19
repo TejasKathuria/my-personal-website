@@ -1368,6 +1368,19 @@
     if (aquaEmailBtn) {
         const label = aquaEmailBtn.querySelector('.aqua-email-label');
         const defaultEmail = 'work.tejaskathuria@gmail.com';
+        const mobileQuery = window.matchMedia('(max-width: 640px)');
+        const getDefaultLabel = () => (mobileQuery.matches ? 'Copy Mail' : defaultEmail);
+        const syncEmailLabel = () => {
+            if (label && !aquaEmailBtn.classList.contains('is-copied')) {
+                label.textContent = getDefaultLabel();
+            }
+        };
+        syncEmailLabel();
+        if (mobileQuery.addEventListener) {
+            mobileQuery.addEventListener('change', syncEmailLabel);
+        } else if (mobileQuery.addListener) {
+            mobileQuery.addListener(syncEmailLabel);
+        }
         let copiedTimer = null;
         const triggerAquaAnim = () => {
             aquaEmailBtn.classList.remove('is-animating');
@@ -1396,7 +1409,7 @@
             clearTimeout(copiedTimer);
             copiedTimer = setTimeout(() => {
                 aquaEmailBtn.classList.remove('is-copied');
-                if (label) label.textContent = defaultEmail;
+                if (label) label.textContent = getDefaultLabel();
                 triggerAquaAnim();
             }, 5000);
         });

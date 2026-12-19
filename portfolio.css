@@ -2510,39 +2510,63 @@ html.dark .hero-vinyl-sticker {
 
 @media (max-width: 640px) {
     .top-bar {
-        padding: 0.75rem 0.5rem;
+        padding: 0.95rem 1rem;
+        justify-content: space-between;
+        gap: 0.65rem;
     }
 
     .brand-pill-badge {
-        display: none;
+        position: relative;
+        left: auto;
+        display: inline-flex;
+        padding: 0.48rem 0.98rem;
+        box-shadow: 0 4px 0 #111113;
+        transform: rotate(-4deg);
+    }
+
+    .brand-pill-badge svg {
+        height: 22px;
     }
 
     .top-nav-cluster {
-        max-width: calc(100vw - 1rem);
-        gap: 0.35rem;
+        margin-left: auto;
+        max-width: none;
+        gap: 0;
+        transform-origin: center;
+    }
+
+    .top-nav-cluster.is-scrolled {
+        transform: none;
     }
 
     .pill-navbar {
-        max-width: 100%;
-        gap: 0.04rem;
-        padding: 0.24rem 0.28rem;
-        box-shadow: 0 3px 0 #111113;
-        overflow-x: auto;
-        scrollbar-width: none;
-    }
-
-    .pill-navbar::-webkit-scrollbar {
         display: none;
     }
 
-    .pill-nav-indicator {
-        top: 0.24rem;
-        bottom: 0.24rem;
+    .theme-toggle-pill {
+        width: 42px;
+        height: 42px;
+        box-shadow: 0 4px 0 #111113;
     }
 
-    .pill-nav-link {
-        padding: 0.3rem 0.42rem;
-        font-size: 0.71rem;
+    .theme-toggle-pill svg {
+        width: 19px;
+        height: 19px;
+    }
+
+    .aqua-email-btn {
+        position: relative;
+        right: auto;
+        display: inline-flex;
+        padding: 0.52rem 0.98rem;
+        gap: 0.42rem;
+        font-size: 0.85rem;
+        flex-shrink: 0;
+    }
+
+    .aqua-email-btn svg {
+        width: 15px;
+        height: 15px;
     }
 
     .hero-stage {
@@ -2576,41 +2600,40 @@ html.dark .hero-vinyl-sticker {
 
     .hero-orbit {
         width: 100%;
-        max-width: 340px;
+        max-width: 390px;
         margin-inline: auto;
-        min-height: calc(100svh - 6.5rem);
+        min-height: calc(100svh - 5.5rem);
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 1.1rem;
+        gap: 0;
     }
 
     .hero-gif-stickers {
-        position: static;
-        width: 100%;
-        margin-left: 0;
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: center;
-        max-width: 300px;
-        gap: 0.55rem;
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 50%;
+        width: 100vw;
+        max-width: none;
+        margin-left: -50vw;
+        display: block;
     }
 
     .hero-gif-sticker {
-        position: static;
-        width: 50px;
+        position: absolute;
+        width: 56px;
         border-radius: 12px;
     }
 
-    .hero-gif-sticker--1 { transform: rotate(-4deg); }
-    .hero-gif-sticker--2 { transform: rotate(2deg); }
-    .hero-gif-sticker--3 { margin-left: 0; transform: rotate(4deg); }
-    .hero-gif-sticker--4 { transform: rotate(-3deg); }
-    .hero-gif-sticker--5 { transform: rotate(3deg); }
-    .hero-gif-sticker--6 { transform: rotate(-5deg); }
-    .hero-gif-sticker--7 { transform: rotate(5deg); }
+    .hero-gif-sticker--1 { top: 5%; left: -12px; right: auto; bottom: auto; width: 62px; --base-rot: -14deg; transform: rotate(var(--base-rot)); }
+    .hero-gif-sticker--6 { top: 8%; right: 14%; left: auto; bottom: auto; width: 54px; --base-rot: 9deg; transform: rotate(var(--base-rot)); }
+    .hero-gif-sticker--2 { top: 22%; left: 4%; right: auto; bottom: auto; width: 54px; --base-rot: 11deg; transform: rotate(var(--base-rot)); }
+    .hero-gif-sticker--7 { top: 40%; right: -16px; left: auto; bottom: auto; width: 58px; --base-rot: -12deg; transform: rotate(var(--base-rot)); }
+    .hero-gif-sticker--4 { bottom: 24%; left: -14px; top: auto; right: auto; width: 58px; --base-rot: 13deg; transform: rotate(var(--base-rot)); }
+    .hero-gif-sticker--3 { bottom: 5%; left: 18%; top: auto; right: auto; margin-left: 0; width: 60px; --base-rot: -8deg; transform: rotate(var(--base-rot)); }
+    .hero-gif-sticker--5 { bottom: 9%; right: -10px; top: auto; left: auto; width: 62px; --base-rot: 10deg; transform: rotate(var(--base-rot)); }
 
     .about-section {
         padding: 4.5rem 1.1rem 2rem;
@@ -2946,13 +2969,18 @@ html.dark .explore-card:hover {
 }
 
 html.dark .connect-pill--resume {
-    background: #ffffff;
-    color: #111113;
-    border-color: #ffffff;
+    background: #1c1c21;
+    color: #f4f4f6;
+    border-color: rgba(255, 255, 255, 0.24);
 }
 
 html.dark .connect-pill--resume svg {
-    color: #111113;
+    color: #f4f4f6;
+}
+
+html.dark .connect-pill--resume:hover {
+    background: #27272d;
+    border-color: rgba(255, 255, 255, 0.42);
 }
 
 html.dark .subpage-overlay {
