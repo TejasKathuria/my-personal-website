@@ -15,7 +15,7 @@
     const aboutPortrait = document.querySelector('.about-cartoon-img');
     const gifWrap = document.querySelector('.hero-gif-stickers');
     const gifStickers = gifWrap ? Array.from(gifWrap.querySelectorAll('.hero-gif-sticker')) : [];
-    const gifBaseRot = [-11, 9, -7, 8, -9];
+    const gifBaseRot = [-11, 9, -7, 8, -9, -8, 10];
 
     if (heroPortrait && aboutPortrait) {
         const flyer = document.createElement('img');
@@ -47,18 +47,23 @@
                 const cx = srcRect.left + srcRect.width / 2;
                 const cy = srcRect.top + srcRect.height / 2;
                 gifStickers.forEach((sticker, idx) => {
+                    const baseX = sticker._dragX || 0;
+                    const baseY = sticker._dragY || 0;
+                    const baseRot = gifBaseRot[idx] || 0;
                     if (gifP <= 0.001) {
-                        sticker.style.transform = '';
+                        sticker.style.transform = (baseX || baseY)
+                            ? `translate3d(${baseX.toFixed(2)}px, ${baseY.toFixed(2)}px, 0) rotate(${baseRot}deg)`
+                            : '';
                         sticker.style.opacity = '';
                         sticker.style.pointerEvents = '';
                         return;
                     }
-                    const sx = wrapRect.left + sticker.offsetLeft + sticker.offsetWidth / 2;
-                    const syCenter = wrapRect.top + sticker.offsetTop + sticker.offsetHeight / 2;
-                    const dx = (cx - sx) * gt;
-                    const dy = (cy - syCenter) * gt;
+                    const sx = wrapRect.left + sticker.offsetLeft + sticker.offsetWidth / 2 + baseX;
+                    const syCenter = wrapRect.top + sticker.offsetTop + sticker.offsetHeight / 2 + baseY;
+                    const dx = baseX + (cx - sx) * gt;
+                    const dy = baseY + (cy - syCenter) * gt;
                     const sc = 1 - 0.82 * gt;
-                    const rot = (gifBaseRot[idx] || 0) * (1 - gt);
+                    const rot = baseRot * (1 - gt);
                     sticker.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) scale(${sc.toFixed(3)}) rotate(${rot.toFixed(1)}deg)`;
                     sticker.style.opacity = String(Math.max(0, 1 - Math.pow(gifP, 1.5)).toFixed(3));
                     sticker.style.pointerEvents = gifP > 0.2 ? 'none' : '';
@@ -100,6 +105,48 @@
         window.addEventListener('resize', scheduleGlide, { passive: true });
         window.addEventListener('load', scheduleGlide);
         updatePortraitGlide();
+
+        // Make all hero stickers draggable on the board
+        gifStickers.forEach((sticker, idx) => {
+            sticker._dragX = 0;
+            sticker._dragY = 0;
+            let dragging = false;
+            let startPtrX = 0;
+            let startPtrY = 0;
+            let startDragX = 0;
+            let startDragY = 0;
+
+            sticker.addEventListener('pointerdown', (e) => {
+                if (e.button > 0) return;
+                dragging = true;
+                startPtrX = e.clientX;
+                startPtrY = e.clientY;
+                startDragX = sticker._dragX || 0;
+                startDragY = sticker._dragY || 0;
+                sticker.classList.add('is-dragging');
+                sticker.setPointerCapture?.(e.pointerId);
+                e.preventDefault();
+            });
+
+            sticker.addEventListener('pointermove', (e) => {
+                if (!dragging) return;
+                sticker._dragX = startDragX + (e.clientX - startPtrX);
+                sticker._dragY = startDragY + (e.clientY - startPtrY);
+                const baseRot = gifBaseRot[idx] || 0;
+                sticker.style.transform = `translate3d(${sticker._dragX.toFixed(2)}px, ${sticker._dragY.toFixed(2)}px, 0) rotate(${baseRot}deg) scale(1.06)`;
+            });
+
+            const endDrag = (e) => {
+                if (!dragging) return;
+                dragging = false;
+                sticker.classList.remove('is-dragging');
+                try { sticker.releasePointerCapture?.(e.pointerId); } catch (err) {}
+                updatePortraitGlide();
+            };
+
+            sticker.addEventListener('pointerup', endDrag);
+            sticker.addEventListener('pointercancel', endDrag);
+        });
     }
 
     const PDF_ICON_DATA_URI = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140" fill="none"><rect width="120" height="140" rx="16" fill="#f4f4f6"/><path d="M24 14h50l26 26v82a6 6 0 0 1-6 6H24a6 6 0 0 1-6-6V20a6 6 0 0 1 6-6Z" fill="#ffffff" stroke="#d4d4d8" stroke-width="3"/><path d="M74 14v22a4 4 0 0 0 4 4h22" fill="#e4e4e7"/><rect x="26" y="60" width="68" height="28" rx="6" fill="#ef4444"/><text x="60" y="80" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="18" font-weight="800" letter-spacing="1">PDF</text><path d="M32 104h56M32 114h38" stroke="#a1a1aa" stroke-width="4" stroke-linecap="round"/></svg>`);
@@ -558,6 +605,152 @@
             });
         }, { threshold: 0.12, rootMargin: '0px 0px -30px 0px' });
         revealTargets.forEach((el) => io.observe(el));
+    }
+
+    // About portrait paintbrush reveal (hover strokes reveal real photo, then fade back to cartoon)
+    const brushWrap = document.getElementById('about-portrait-brush');
+    const brushCanvas = document.getElementById('about-portrait-canvas');
+    if (brushWrap && brushCanvas) {
+        const bctx = brushCanvas.getContext('2d');
+        const maskCanvas = document.createElement('canvas');
+        const mctx = maskCanvas.getContext('2d');
+        const realImg = new Image();
+        realImg.src = 'other_assets/tejas_profile.jpg';
+
+        const SIZE = 360;
+        brushCanvas.width = SIZE;
+        brushCanvas.height = SIZE;
+        maskCanvas.width = SIZE;
+        maskCanvas.height = SIZE;
+
+        let prevPt = null;
+        let brushRaf = 0;
+        const strokes = [];
+        const STROKE_LIFE_MS = 1400;
+
+        const addDab = (x, y, radius, now) => {
+            strokes.push({
+                x,
+                y,
+                r: radius,
+                born: now,
+                j1x: (Math.random() - 0.5) * radius * 0.45,
+                j1y: (Math.random() - 0.5) * radius * 0.45,
+                j1r: radius * (0.48 + Math.random() * 0.25)
+            });
+        };
+
+        const strokeTo = (x, y) => {
+            const now = performance.now();
+            if (!prevPt) {
+                addDab(x, y, 48, now);
+            } else {
+                const dist = Math.hypot(x - prevPt.x, y - prevPt.y);
+                const steps = Math.max(1, Math.ceil(dist / 7));
+                for (let s = 1; s <= steps; s++) {
+                    const t = s / steps;
+                    addDab(
+                        prevPt.x + (x - prevPt.x) * t,
+                        prevPt.y + (y - prevPt.y) * t,
+                        46,
+                        now
+                    );
+                }
+            }
+            if (strokes.length > 320) strokes.splice(0, strokes.length - 320);
+            prevPt = { x, y };
+            if (!brushRaf) brushRaf = requestAnimationFrame(renderBrush);
+        };
+
+        const renderBrush = () => {
+            brushRaf = 0;
+            const now = performance.now();
+
+            // Prune expired strokes so alpha returns to exact 0 with zero residual shade
+            while (strokes.length && now - strokes[0].born >= STROKE_LIFE_MS) {
+                strokes.shift();
+            }
+
+            mctx.clearRect(0, 0, SIZE, SIZE);
+            bctx.clearRect(0, 0, SIZE, SIZE);
+
+            if (!strokes.length) return;
+
+            for (let i = 0; i < strokes.length; i++) {
+                const st = strokes[i];
+                const p = Math.min(1, Math.max(0, (now - st.born) / STROKE_LIFE_MS));
+                const fade = p < 0.2 ? 1 : 1 - Math.pow((p - 0.2) / 0.8, 1.4);
+                if (fade <= 0.01) continue;
+
+                mctx.globalAlpha = fade;
+                const grad = mctx.createRadialGradient(st.x, st.y, st.r * 0.56, st.x, st.y, st.r);
+                grad.addColorStop(0, 'rgba(0, 0, 0, 1)');
+                grad.addColorStop(0.8, 'rgba(0, 0, 0, 0.92)');
+                grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                mctx.fillStyle = grad;
+                mctx.beginPath();
+                mctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+                mctx.fill();
+
+                const g2 = mctx.createRadialGradient(
+                    st.x + st.j1x,
+                    st.y + st.j1y,
+                    st.j1r * 0.45,
+                    st.x + st.j1x,
+                    st.y + st.j1y,
+                    st.j1r
+                );
+                g2.addColorStop(0, 'rgba(0, 0, 0, 0.95)');
+                g2.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                mctx.fillStyle = g2;
+                mctx.beginPath();
+                mctx.arc(st.x + st.j1x, st.y + st.j1y, st.j1r, 0, Math.PI * 2);
+                mctx.fill();
+            }
+            mctx.globalAlpha = 1;
+
+            if (realImg.complete && realImg.naturalWidth) {
+                bctx.save();
+                bctx.drawImage(maskCanvas, 0, 0);
+                bctx.globalCompositeOperation = 'source-in';
+
+                // Align real photo 1:1 with watercolor portrait (eyes, head scale & horizontal center)
+                const iw = realImg.naturalWidth;
+                const ih = realImg.naturalHeight;
+                const scale = (SIZE / iw) * 1.28;
+                const dw = iw * scale;
+                const dh = ih * scale;
+                const dx = -SIZE * 0.0057;
+                const dy = -SIZE * 0.1038;
+                bctx.fillStyle = '#6e0c12';
+                bctx.fillRect(0, 0, SIZE, SIZE);
+                bctx.drawImage(realImg, dx, dy, dw, dh);
+                bctx.restore();
+            }
+
+            brushRaf = requestAnimationFrame(renderBrush);
+        };
+
+        const toCanvasPt = (e) => {
+            const rect = brushCanvas.getBoundingClientRect();
+            return {
+                x: ((e.clientX - rect.left) / rect.width) * SIZE,
+                y: ((e.clientY - rect.top) / rect.height) * SIZE
+            };
+        };
+
+        brushWrap.addEventListener('pointerenter', (e) => {
+            prevPt = null;
+            const pt = toCanvasPt(e);
+            strokeTo(pt.x, pt.y);
+        });
+        brushWrap.addEventListener('pointermove', (e) => {
+            const pt = toCanvasPt(e);
+            strokeTo(pt.x, pt.y);
+        });
+        brushWrap.addEventListener('pointerleave', () => {
+            prevPt = null;
+        });
     }
 
     // About heading: bounce individual letters on hover
